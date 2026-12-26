@@ -25,7 +25,7 @@ function convert(XLSX,old,db,yak){
   const hi=T.findIndex(r=>r[0]=='구역'&&r[1]=='단지명'),H=(T[hi]||[]).map(x=>String(x).replace(/\s/g,'')),at=k=>H.findIndex(x=>x.startsWith(k)),cL=at('대지지분'),cG=at('일반최저호가'),cO=at('집주인최저호가');
   if(hi<0||cG<0||cO<0||!dt)throw new Error('전체_요약 시트의 제목 줄(구역, 단지명, 평형, 일반 최저호가, 집주인 최저호가)이나 기준일시를 찾지 못했습니다.');
   const chg=x=>/신규/.test(x)?'n':x===''||x==='-'?null:num(String(x).replace(/[+억\s]/g,'')),land=x=>{const a=String(x).split('~').map(Number).filter(isFinite);return a.length?+(a.reduce((p,q)=>p+q,0)/a.length).toFixed(2):null};
-  const ar=T.slice(hi+1).filter(r=>/^[1-6]구역$/.test(r[0])&&r[1]&&num(r[2])).map(r=>[z(r[0]),String(r[1]).trim(),parseInt(r[2]),land(r[cL]),num(r[cG]),chg(r[cG+1]),num(r[cO]),chg(r[cO+1])]).filter(r=>r[4]!=null||r[6]!=null);
+  const ar=T.slice(hi+1).filter(r=>/^[1-6]구역$/.test(r[0])&&r[1]&&num(r[2])).map(r=>[z(r[0]),String(r[1]).trim(),parseInt(r[2]),land(r[cL])??((((old.asks||{}).rows||[]).find(o=>o[1]==String(r[1]).trim()&&o[2]==parseInt(r[2]))||[])[3]??null),num(r[cG]),chg(r[cG+1]),num(r[cO]),chg(r[cO+1])]).filter(r=>r[4]!=null||r[6]!=null);
   if(ar.length){asks={date:dt,prev:pv,rows:ar};const sub=(p,x)=>p==null||typeof x!='number'?null:+(p-x).toFixed(2),pack=f=>Object.fromEntries(ar.map(r=>[r[1]+'|'+r[2],f(r)]));
    const add=(d,o)=>{askHist=askHist.filter(x=>x[0]!=d).concat([[d,o]])};if(pv&&!askHist.some(x=>x[0]==pv))add(pv,pack(r=>[sub(r[4],r[5]),sub(r[6],r[7])]));add(dt,pack(r=>[r[4],r[6]]));askHist=askHist.sort((a,b)=>a[0].localeCompare(b[0])).slice(-150)}} // 조사할 때마다 쌓아 두는 호가 기록
  // 재건축 소식 : 위쪽 표(구역별 현재 단계)와 아래쪽 표(상세 이력)를 읽는다
