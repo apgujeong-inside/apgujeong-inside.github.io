@@ -1,0 +1,22 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>데이타 갱신</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@800&family=Noto+Sans+KR:wght@400;700&display=swap">
+<style>*{box-sizing:border-box}body{margin:0;font-family:'Noto Sans KR','Malgun Gothic',sans-serif;color:#17211F;background:#fff;line-height:1.6}main{max-width:900px;margin:auto;padding:32px 16px}h1,h2,h3{font-family:'Nanum Myeongjo',serif;font-weight:800}h1{margin:0 0 8px}h2{margin:40px 0 12px;padding-bottom:8px;border-bottom:1px solid #17211F}h3{margin:0 0 10px}p{margin:8px 0}.s{font-size:14px;color:#5B6764}
+fieldset{border:1px solid #DDE2E0;background:#F1F6F4;margin:0 0 12px;padding:16px}.g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.w{grid-column:span 2}.a{grid-column:1/-1}label{font-size:13px;color:#5B6764}label input,label select{display:block;width:100%;height:42px;margin-top:4px;padding:0 10px;border:1px solid #C9D6D2;background:#fff;font:inherit;font-size:15px;color:#17211F}#go{background:#0E3B36;color:#fff;border:0;padding:14px 24px;font:inherit;font-weight:700;font-size:16px;cursor:pointer}#msg{white-space:pre-line}footer{background:#C7DAD9;padding:20px 16px;text-align:center}@media(max-width:600px){.g{grid-template-columns:1fr 1fr}}</style></head>
+<body><main><h1>데이타 갱신</h1><p class="s">엑셀 하나로 실거래, 토지거래허가, 매매약정, 최저호가, 재건축 소식과 구역 정보가 모두 바뀝니다. 내려받은 data.json을 GitHub에 올려야 사이트에 나옵니다.</p>
+<h2>1. 엑셀 넣기</h2><p>압구정 재건축 DB 엑셀<br><input type="file" id="a" accept=".xlsx"></p><p>매매약정 엑셀 <span class="s">(위 파일 안에 매매약정_DB 탭이 있으면 비워 두세요)</span><br><input type="file" id="b" accept=".xlsx"></p>
+<h2>2. 파일 만들기</h2><p><button id="go" type="button">data.json 만들기</button></p><p id="msg" role="status"></p></main>
+<footer>압구정 인사이드 공인중개사 사무소<br>대표 오정훈<br>📱 010 2132 0815</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><script src="convert.js?v=47"></script>
+<script>
+const $=i=>document.getElementById(i),read=async f=>f?XLSX.read(await f.arrayBuffer()):null;
+const load=async()=>{const r=await fetch('data.json',{cache:'no-store'});if(!r.ok)throw new Error('data.json을 불러오지 못했습니다.');return r.json()};
+$('go').onclick=async()=>{try{const fa=$('a').files[0],fb=$('b').files[0];if(!fa)throw new Error('먼저 DB 엑셀을 골라 주세요.');$('msg').textContent='만드는 중…';
+ const old=await load(),D=convert(XLSX,old,await read(fa),await read(fb)),C=compareData(old,D),J=x=>JSON.stringify(x);
+ if(J(old)==J(D)){$('msg').textContent='⚠ 바뀐 내용이 없어 파일을 만들지 않았습니다. 최신 엑셀이 맞는지 확인해 주세요.';return}
+ const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([J(D)]));l.download='data.json';l.click();
+ const S=D.stages.steps,nn=(D.news||[]).filter(n=>!(old.news||[]).some(o=>o.k==n.k)).length,zs=[];
+ for(const z in D.stages.zones){const a=old.stages.zones[z],b=D.stages.zones[z],p=a.plan||{},q=b.plan||{},t=[],sa=(a.brief||{}).status,sb=(b.brief||{}).status,nm=n=>n>0?S[n-1]+' 완료':'정비계획 진행 중',ch=(x,y,k,u)=>{if(x!=y)t.push(`${k} ${x??'미정'}→${y??'미정'}${u}`)};
+  if(sa!=sb)t.push(`현재 단계 "${sa||'없음'}"→"${sb}"`);if(a.now!=b.now)t.push(`단계 막대 ${nm(a.now)}→${nm(b.now)}`);else if(sa!=sb&&stepOf(sb)==null)t.push('⚠ 단계 막대는 읽지 못해 그대로 두었습니다');
+  ch(p.old,q.old,'총 세대수','');ch(p.neu,q.neu,'신규 세대수','');ch(p.fl,q.fl,'층 높이','층');if(t.length)zs.push(`· ${z}구역: ${t.join(', ')}`)}
+ $('msg').textContent=[`새로 들어온 내용: 실거래 ${C.deals.length}건(해제 변경 포함), 허가 ${C.permits.length}건, 약정 ${C.pledges.length}건, 재건축 소식 ${nn}건`,zs.length?'바뀐 구역 정보 (맞는지 확인해 주세요)\n'+zs.join('\n'):'구역 정보는 바뀐 것이 없습니다.',C.lost>0?`⚠ 실거래가 이전보다 ${C.lost}건 줄었습니다. 파일을 확인해 주세요.`:'',`전체: 실거래 ${D.deals.length}건, 허가 ${D.permits.length}건, 약정 ${D.pledges.length}건, 최저호가 ${D.asks?D.asks.rows.length+'개 평형('+D.asks.date+' 조사)':'없음'} · 기준일 ${D.asof}`,'내려받은 data.json을 GitHub datalab 폴더에 올려 주세요.'].filter(Boolean).join('\n')}catch(e){$('msg').textContent='실패: '+e.message}};
+</script></body></html>
