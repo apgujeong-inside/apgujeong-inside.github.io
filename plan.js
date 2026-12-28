@@ -53,13 +53,13 @@ function condPage(){const C=(t,s,li,b)=>`<div class="cdc"><h3>${t}</h3><p class=
  <p class="note">토지거래허가구역 기간은 2026년 4월 1일 서울시 도시계획위원회 재지정, 세입자가 있는 집의 입주 유예는 2026년 9월 17일 국토교통부 발표 기준입니다. 조합원 자격은 도시 및 주거환경정비법 제39조, 재당첨 제한은 제72조 제6항 기준입니다. 개인 사정에 따라 결과가 달라지니 계약 전에 조합과 강남구청에 꼭 확인하세요.</p></section>`}
 /* ───── 거래량 : 해석 없이 건수와 지표, 그래프만 보여 준다 ───── */
 let VO={z:'all',p:'12',h:'d',g:'d'};
-// 새 매매만 센다 : 해제, 해제 후 재신고, 복지시설 허가, 해지된 약정은 뺀다
-const VD=()=>D._vd||(D._vd=(()=>{const ok=r=>Z.includes(String(r[0])),d=D.deals.filter(r=>ok(r)&&r[8]!=2&&r[6]&&!reReport(r)).sort((a,b)=>a[2].localeCompare(b[2]));
+// 건수는 '오늘의 압구정' 달력과 똑같이 센다. 해제 후 재신고는 원래 계약이 이미 빠져 있으므로 1건으로 세되, 가격 비교(오름·내림, 최고·최저)에서는 뺀다
+const VD=()=>D._vd||(D._vd=(()=>{const ok=r=>Z.includes(String(r[0])),d=D.deals.filter(r=>ok(r)&&r[8]!=2&&r[6]).sort((a,b)=>a[2].localeCompare(b[2]));
  // 1년 최고·최저 : 같은 단지·평형에서 그 전 12개월의 거래와 비교
- const K={};d.forEach(r=>{if(!r[3])return;const k=IN.key(r),a=K[k]=K[k]||[],c=IN.shift(r[2],-365),p=a.filter(x=>x[2]<r[2]&&x[2]>=c).map(x=>x[6]);r._hl=!p.length?null:r[6]>Math.max(...p)?1:r[6]<Math.min(...p)?-1:0;a.push(r)});
- return{d,p:D.permits.filter(r=>ok(r)&&r[4]=='ok'&&String(r[5]).includes('주거')),y:(D.pledges||[]).filter(r=>ok(r)&&!/해지|취소/.test(r[7])),c:D.deals.filter(r=>ok(r)&&r[8]==2).map(r=>[r[0],r[1],r[14]||r[2],r[3]])}})());
+ const K={};d.forEach(r=>{if(!r[3]||reReport(r))return;const k=IN.key(r),a=K[k]=K[k]||[],c=IN.shift(r[2],-365),p=a.filter(x=>x[2]<r[2]&&x[2]>=c).map(x=>x[6]);r._hl=!p.length?null:r[6]>Math.max(...p)?1:r[6]<Math.min(...p)?-1:0;a.push(r)});
+ return{d,p:D.permits.filter(ok),y:(D.pledges||[]).filter(ok),c:D.deals.filter(r=>ok(r)&&r[8]==2).map(r=>[r[0],r[1],r[14]||r[2],r[3]])}})());
 // 직전 매매보다 오른 거래·내린 거래 (등락 비교 기준을 바꾸면 다시 계산)
-const VUD=()=>{const q=VD();if(q.b!=BASIS){q.b=BASIS;const L={};q.d.forEach(r=>{r._ud=null;if(!r[3])return;const a=L[gk(r)]=L[gk(r)]||[];let i=a.length-1;while(i>=0&&a[i][2]>=r[2])i--;if(i>=0)r._ud=Math.sign(+(r[6]-a[i][6]).toFixed(2));a.push(r)})}return q};
+const VUD=()=>{const q=VD();if(q.b!=BASIS){q.b=BASIS;const L={};q.d.forEach(r=>{r._ud=null;if(!r[3]||reReport(r))return;const a=L[gk(r)]=L[gk(r)]||[];let i=a.length-1;while(i>=0&&a[i][2]>=r[2])i--;if(i>=0)r._ud=Math.sign(+(r[6]-a[i][6]).toFixed(2));a.push(r)})}return q};
 const vQ=m=>m.slice(0,4)+'Q'+(Math.floor((+m.slice(5,7)-1)/3)+1),vEnd=m=>new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7),0)).toISOString().slice(0,10),
  vOpen=m=>IN.shift(vEnd(m),30)>D.asof, // 계약 후 30일 신고 기한이 아직 지나지 않은 달
  vPer=()=>{const end=D.asof.slice(0,7),o=[];if(VO.p=='all'){for(let y=2006;y<=+end.slice(0,4);y++)for(let q=1;q<5;q++){const s=y+'-'+String(q*3-2).padStart(2,'0');if(s<=end)o.push(y+'Q'+q)}return o}for(let i=+VO.p-1;i>=0;i--)o.push(IN.addM(end,-i));return o},
@@ -103,10 +103,10 @@ function volPage(){
  const zr=Z.map(z=>{const v=cnt(hs.filter(r=>r[0]==z)),n=D.stages.zones[z].plan.old;return{t:z+'구역',v,x:n?v.reduce((a,b)=>a+b,0)/n*1000:0}});
  const pb=[[0,30,'20평대'],[30,40,'30평대'],[40,50,'40평대'],[50,60,'50평대'],[60,70,'60평대'],[70,999,'70평 이상']].map(b=>({t:b[2],v:cnt(A.filter(r=>r[3]>=b[0]&&r[3]<b[1]))}));
  // 거래량 상위 단지·평형
- const tp={},k0=vMs(ks[0])[0];A.filter(r=>r[2].slice(0,7)>=k0&&r[3]).forEach(r=>{const o=tp[IN.key(r)]=tp[IN.key(r)]||{z:r[0],nm:r[1],py:r[3],n:0,a:0,l:r};o.n++;o.a+=r[6];o.l=r});
+ const tp={},k0=vMs(ks[0])[0];A.filter(r=>r[2].slice(0,7)>=k0&&r[3]).forEach(r=>{const o=tp[IN.key(r)]=tp[IN.key(r)]||{z:r[0],nm:r[1],py:r[3],n:0,a:0,l:r};o.n++;o.a+=r[6];if(!reReport(r)||reReport(o.l))o.l=r});
  const top=Object.values(tp).sort((a,b)=>b.n-a.n||b.l[2].localeCompare(a.l[2])).slice(0,10),PT={12:'최근 1년',36:'최근 3년',all:'2006년부터'}[VO.p],sq=(...a)=>`<p class="lg vy">${a.map(([n,c,k])=>k=='ln'?`<span><svg class="k" viewBox="0 0 34 10"><path d="M0 5h34" style="stroke:${c};stroke-width:2.4"/></svg>${n}</span>`:`<span><i class="sq" style="background:${c}"></i>${n}</span>`).join('')}</p>`,mv=(a,i)=>a[i]==null?'-':a[i].toFixed(1)+'건',won=v=>v>=1e4?(v/1e4).toFixed(1)+'조':f(v,0);
  const B=(w,t,s,b)=>`<div${w?' class="w"':''}><h3>${t}</h3><p>${s}</p>${b}</div>`;
- $('#m').innerHTML=pageHead('거래량','매매와 토지거래허가, 매매약정의 건수와 거래 지표입니다')+zoneBar('iz',VO.z)+`<div class="vtop"><h2>${zn} 거래량 요약</h2></div>${sm}<p class="note">단위: 건. 해제된 거래, 해제 후 재신고, 복지시설 허가는 뺐습니다. 실거래신고는 계약일, 허가는 허가일, 약정은 약정일, 해제는 해제일로 셉니다. 허가는 ${p0.replace('-','.')}, 약정은 ${y0.replace('-','.')}부터 기록했으며, 기록이 없으면 '-'로 적었습니다. 거래량 배수는 최근 3개월 월평균을 1년 월평균으로 나눈 값입니다.</p>
+ $('#m').innerHTML=pageHead('거래량','매매와 토지거래허가, 매매약정의 건수와 거래 지표입니다')+zoneBar('iz',VO.z)+`<div class="vtop"><h2>${zn} 거래량 요약</h2></div>${sm}<p class="note">단위: 건. 오늘의 압구정과 같은 기준으로 셉니다. 실거래신고에서 해제된 거래는 뺐고, 해제 후 다시 신고된 거래는 1건으로 세되 오른 거래·내린 거래와 1년 최고가·최저가에서는 뺐습니다. 토지거래허가에는 복지시설 허가와 불허가·취소도 들어 있습니다. 실거래신고는 계약일, 허가는 허가일, 약정은 약정일, 해제는 해제일로 셉니다. 허가는 ${p0.replace('-','.')}, 약정은 ${y0.replace('-','.')}부터 기록했으며, 기록이 없으면 '-'로 적었습니다. 거래량 배수는 최근 3개월 월평균을 1년 월평균으로 나눈 값입니다.</p>
  <div class="vper"><b>그래프 기간</b>${sg('vp',[['12','최근 1년'],['36','최근 3년'],['all','2006년부터']],VO.p)}<span class="vol0"><i></i>신고 진행 중 : 계약 후 30일 신고 기한이 아직 지나지 않은 ${u}</span></div>
  <div class="ig vg">
  ${B(1,`${u}별 거래량`,'허가와 실거래신고, 약정 건수',sq(['토지거래허가','var(--c0)'],['실거래신고','var(--num)'],['매매약정','var(--est)'])+vChart(ks,{wide:1,H:innerWidth<700?240:300,num:1,S:[{c:'var(--c0)',v:p},{c:'var(--num)',v:d},{c:'var(--est)',v:yy}],tip:i=>`토지거래허가 ${vMs(ks[i]).pop()<p0?'기록 없음':p[i]+'건'}\n실거래신고 ${d[i]}건\n매매약정 ${vMs(ks[i]).pop()<y0?'기록 없음':yy[i]+'건'}`}))}
