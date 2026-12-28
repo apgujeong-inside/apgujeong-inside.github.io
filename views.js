@@ -15,13 +15,13 @@ const cls=x=>x>0?'up':x<0?'down':'';
 // 등락 : 화살표와 숫자를 각각 제자리에 세워 위아래 줄이 맞게 한다
 const mvT=x=>x==null?'<span class="mv"><i></i><b>-</b></span>':`<span class="mv ${cls(x)}"><i>${x>0?'▲':x<0?'▼':''}</i><b>${f2(Math.abs(x))}</b></span>`;
 // 숫자 칸 : 오른쪽 줄 맞춤, 추정한 값이면 숫자 옆에 '추정'
-const nw=(t,est)=>`<span class="numc">${est&&t!='-'?'<em class="est">추정</em>':''}${t}</span>`;
+const nw=(t,est)=>`<span class="numc">${t}${est&&t!='-'?'<em class="est" role="img" aria-label="추정한 값" title="추정한 값">*</em>':''}</span>`;
 // 대지지분(평) : 세대 자료의 ㎡ 값으로 되돌려 소수점 셋째 자리까지
 const landT=x=>{if(!x)return'-';const M=D._lm||(D._lm=(()=>{const m={};Z.forEach(z=>D.zones[z].b.forEach(b=>m[b[2]]=b[6]));return m})());return((M[x]||x*3.305785)/3.305785).toFixed(2)};
 // 약정의 동·층이 정해지지 않았으면 공시가·대지지분(과 그 값으로 계산한 수치)은 추정이다. p[16]=엑셀의 산정기준
 const pEst=p=>!p[4]||!p[5]||!!(p[16]&&p[16]!='동·층');
 const pWhy=p=>!p[4]&&!p[5]?'동·층 미확정':!p[4]?'동 미확정':!p[5]?'층 미확정':pEst(p)?'면적 기준 추정':'';
-const ENOTE='<b>추정</b> 표시는 약정의 동이나 층이 아직 확정되지 않아 같은 단지·면적 자료로 계산한 값입니다. 확정되면 달라질 수 있습니다.';
+const ENOTE='<b class="es">*</b> 표시는 추정한 값으로, 약정의 동이나 층이 아직 확정되지 않아 같은 단지·면적 자료로 계산한 값입니다. 확정되면 달라질 수 있습니다.';
 const zoneBar=(id,on,all='전체')=>`<div class="seg" id="${id}">${[['all',all],...Z.map(z=>[z,z+'구역'])].map(([k,t])=>`<button type="button" data-z="${k}" class="${k==on?'on':''}">${t}</button>`).join('')}</div>`;
 const MM=()=>D._m||(D._m=IN.build(D));
 const IS=()=>D._is||(D._is=(()=>{const M=MM();return{M,pl:IN.pipeline(D)}})());
