@@ -340,16 +340,12 @@ h2.lt.lt0{margin:0 0 12px}.sk{margin-top:40px}.siq{padding:16px 18px 18px;margin
 /* v190 : 칸 간격을 고르게, 추정 표시는 숫자 아래에 */
 @media(min-width:761px){.dq .est{position:static;display:block;margin:2px 0 0;order:2;font-size:11px;line-height:1.2;text-align:center}.dq .numc:has(.est){display:inline-flex;flex-direction:column;align-items:center}.dq th button,.si th button{all:unset;position:relative;cursor:pointer;font-weight:700}.dq th button:hover,.si th button:hover{color:var(--num)}.dq th button:focus-visible,.si th button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}.si th.s{color:var(--num)}.si .ar{position:absolute;left:100%;top:0;margin-left:2px;font-style:normal}.dq td{font-size:14px}.dq th:last-child{padding:0 6px!important}.si .g .numc{width:6ch}}
 
-/* v200 : 공개일와 계약일 */
-.dq .mb{display:none}.dq td.dt small{display:block;font-size:12px;line-height:1.25;color:var(--sub)}
-@media(min-width:761px){.dq td.cd{color:var(--sub);text-align:center}.dq td.cd.e{color:var(--c0)}}
-@media(max-width:760px){.dq .dk,.dq td.cd{display:none}.dq .mb{display:inline}}
 </style></head><body>
 <header><a class="brand" href="#" data-go="b">압구정 인사이드</a><nav id="nav" aria-label="메뉴"></nav><div class="act"><a href="https://blog.naver.com/apgujeong_sinsa" target="_blank" rel="noopener" aria-label="네이버 블로그">블로그</a></div></header>
 <main id="m"><p>데이터를 불러오는 중…</p></main>
 <div class="wrap"><aside class="disc" id="disc"></aside><div class="util"><button id="mode" type="button">밝게 / 어둡게</button><span id="adm" hidden>관리자용</span></div></div>
 <footer><div class="wrap ft"><div class="nm"><small>APGUJEONG INSIDE</small><strong>압구정 <em>인사이드</em><br>공인중개사사무소</strong><p><i></i>대표 오정훈</p></div><div class="ct"><a class="n" href="tel:01021320815">010-2132-0815</a><span>서울 강남구 도산대로34길 36</span><span class="r">등록번호 11680-2026-00312</span><a href="https://blog.naver.com/apgujeong_sinsa" target="_blank" rel="noopener">네이버 블로그 바로가기</a></div></div></footer>
-<script src="insight.js?v=22"></script><script src="kakao.js?v=51"></script><script src="views.js?v=201"></script><script src="deal.js?v=201"></script><script src="plan.js?v=201"></script>
+<script src="insight.js?v=22"></script><script src="kakao.js?v=51"></script><script src="views.js?v=220"></script><script src="deal.js?v=220"></script><script src="plan.js?v=220"></script>
 <script>
 let D,tab='1';const $=s=>document.querySelector(s),Z='123456'.split('');
 const f=(n,p=2)=>n==null||!isFinite(n)?'-':(+n).toLocaleString('ko-KR',{maximumFractionDigits:p});
@@ -401,9 +397,9 @@ function zone(z){
    PRE=null;const draw=()=>{fill('#fcx',all.map(d=>d[1]),'');const C=sel['#fcx'],a0=all.filter(d=>!C.size||C.has(d[1]));fill('#fpy',a0.map(d=>d[3]).filter(Boolean),'평');const P=sel['#fpy'],a=a0.filter(d=>!P.size||P.has(String(d[3])));
     fill('#fdg',a.map(d=>d[4]).filter(x=>x!='-'),'동');const G=sel['#fdg'],g=a.filter(d=>!G.size||G.has(String(d[4])));
     fill('#fln',g.map(d=>d[9]).filter(Boolean),'평',lp);const N=sel['#fln'],r=g.filter(d=>!N.size||N.has(String(d[9])));
-$('#list').innerHTML=`<div class="rs zc1"><b>${f(r.length)}건</b><span>${z}구역 실거래신고</span>${Object.values(sel).some(x=>x.size)?'<span class="r"><button type="button" class="lk" id="rst">검색조건 지우기</button></span>':''}</div><div id="zl"></div><p class="note">제목을 누르면 정렬됩니다. ${TNOTE} 등락은 ${bsN()}의 직전 매매와 비교하며, 해제된 거래와 해제 후 재신고된 거래는 비교에서 뺐습니다.</p><div id="ch"></div>`;zList($('#zl'),r.map(dRec),'d');dealChart(r,Object.keys(sel).map(i=>$(i+' summary').textContent).filter(t=>!t.endsWith('전체')).map(t=>t.replace(/^(단지|평형|동|대지지분) /,'')).join(' · ')||z+'구역 전체',D.pledges.filter(p=>p[0]==z&&p[6]&&p[3]&&!/해지|취소/.test(p[7])&&(!C.size||C.has(p[1]))&&(!P.size||P.has(String(p[3])))&&(!G.size||G.has(String(p[4])))&&(!N.size||N.has(String(p[10])))));if($('#rst'))$('#rst').onclick=()=>{Object.values(sel).forEach(x=>x.clear());draw()}};
+$('#list').innerHTML=`<div class="rs zc1"><b>${f(r.length)}건</b><span>${z}구역 실거래신고</span>${Object.values(sel).some(x=>x.size)?'<span class="r"><button type="button" class="lk" id="rst">검색조건 지우기</button></span>':''}</div><div id="zl"></div><p class="note">제목을 누르면 정렬됩니다. ${TNOTE}${TND} 등락은 ${bsN()}의 직전 매매와 비교하며, 해제된 거래와 해제 후 재신고된 거래는 비교에서 뺐습니다.</p><div id="ch"></div>`;zList($('#zl'),r.map(dRec),'d');dealChart(r,Object.keys(sel).map(i=>$(i+' summary').textContent).filter(t=>!t.endsWith('전체')).map(t=>t.replace(/^(단지|평형|동|대지지분) /,'')).join(' · ')||z+'구역 전체',D.pledges.filter(p=>p[0]==z&&p[6]&&p[3]&&!/해지|취소/.test(p[7])&&(!C.size||C.has(p[1]))&&(!P.size||P.has(String(p[3])))&&(!G.size||G.has(String(p[4])))&&(!N.size||N.has(String(p[10])))));if($('#rst'))$('#rst').onclick=()=>{Object.values(sel).forEach(x=>x.clear());draw()}};
    Object.keys(sel).forEach(id=>$(id).onchange=e=>{const t=e.target;t.checked?sel[id].add(t.value):sel[id].delete(t.value);draw()});draw()}
-  else if(k=='e'){const a=DR().filter(r=>r.z==z);$('#list').innerHTML=`<div class="rs zc1"><b>${f(a.length)}건</b><span>${z}구역 실거래신고, 토지거래허가, 매매약정</span></div><div id="zl"></div><p class="note"><b>${PNOTE}</b> 토지거래허가 자료에는 평형과 금액이 없습니다. 제목을 누르면 정렬됩니다. ${TNOTE}</p>`;zList($('#zl'),a,'e',4)}
+  else if(k=='e'){const a=DR().filter(r=>r.z==z);$('#list').innerHTML=`<div class="rs zc1"><b>${f(a.length)}건</b><span>${z}구역 실거래신고, 토지거래허가, 매매약정</span></div><div id="zl"></div><p class="note"><b>${PNOTE}</b> 토지거래허가 자료에는 평형과 금액이 없습니다. 제목을 누르면 정렬됩니다. ${TNOTE}${TND}</p>`;zList($('#zl'),a,'e',4)}
  else if(k=='a'){$('#list').innerHTML=askTable(z)}
   else if(k=='p'){const all=D.permits.filter(r=>r[0]==z).slice().sort((a,b)=>b[2].localeCompare(a[2])),bok=r=>String(r[5]).includes('복지편익');
    const show=only=>{const a=all.filter(r=>!only||bok(r)||r[4]=='no');$('#ptb').innerHTML='<div class="pt">'+table(['날짜','단지명','처분','이용목적','주소'],a.map(r=>tr([sd8(r[2]),'<b>'+r[1]+'</b>',r[4]=='no'?'<b class="up">불허가</b>':r[4]=='cancel'?'취소':'허가',bok(r)?'복지편익시설':'',r[6]||''])))+'</div>'};
