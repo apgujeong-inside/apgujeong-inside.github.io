@@ -247,7 +247,7 @@ ol.hs li::before{content:'';position:absolute;left:138px;top:6px;width:10px;heig
 .sig{display:grid;grid-template-columns:repeat(2,minmax(0,1.25fr)) repeat(3,minmax(0,1fr));gap:12px}.sig>div{padding:16px 18px;background:var(--soft);border:1px solid var(--line)}.sig .hd{background:var(--l1);border-color:var(--l3)}.sig small{display:block;font-size:14px;color:var(--sub)}.sig b{font-size:22px;font-weight:700}.sig .hd>b{font-size:28px;color:var(--num);line-height:1.3}.sig span{font-size:13px}.sig>div>b{display:block}.sig .mv b{font-size:13px}.sis{margin:16px 0 0;font-size:16px}
 .day em{font-style:normal;font-size:11px;font-weight:700;color:var(--num);border:1px solid var(--num);padding:0 4px;line-height:1.5}.day.sel em{color:var(--card);border-color:var(--card)}.tdn{margin:0 0 22px!important;padding:14px 16px;background:var(--soft);font-size:15px}
 @media(max-width:900px){.sig{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:760px){.siw{overflow:visible}.si,.si tbody{display:block}.si tr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px 16px;padding:14px 0;border-bottom:1px solid var(--line);align-items:baseline}.si tr:first-child{display:none}.si td{padding:0;border:0;font-size:14px;white-space:nowrap;grid-column:span 3;display:flex;justify-content:space-between;align-items:baseline;gap:4px}.si td::before{color:var(--sub);font-size:13px;font-weight:400}.si td[data-l]::before{content:attr(data-l)}.si td.g::before{content:'최근 신고 대비'}.si td.d::before{content:'계약일'}.si td.d{color:var(--ink)}.si td.zn{order:1;grid-column:span 1;color:var(--sub)}.si td.cx{order:2;grid-column:span 4;padding-left:6px}.si .nm{font-size:16px}.si .mp{display:inline}.si td.py{display:none}.si td.ca{order:3;grid-column:span 1;justify-content:flex-end}.si td.ow{order:4}.si td.ge{order:5}.si td.yk{order:6}.si td.ch{order:7}.si td.r{order:8}.si td.d{order:9}.si td.g{order:10}.si td.sm{order:11}}
+@media(max-width:760px){.siw{overflow:visible}.si,.si tbody{display:block}.si tr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px 16px;padding:14px 0;border-bottom:1px solid var(--line);align-items:baseline}.si tr:first-child{display:none}.si td{padding:0;border:0;font-size:14px;white-space:nowrap;grid-column:span 3;display:flex;justify-content:space-between;align-items:baseline;gap:4px}.si td::before{color:var(--sub);font-size:13px;font-weight:400}.si td[data-l]::before{content:attr(data-l)}.si td.g::before{content:'최근 대비'}.si td.d::before{content:'날짜'}.si td.d{color:var(--ink)}.si td.zn{order:1;grid-column:span 1;color:var(--sub)}.si td.cx{order:2;grid-column:span 4;padding-left:6px}.si .nm{font-size:16px}.si .mp{display:inline}.si td.py{display:none}.si td.ca{order:3;grid-column:span 1;justify-content:flex-end}.si td.ow{order:4}.si td.ge{order:5}.si td.yk{order:6}.si td.ch{order:7}.si td.r{order:8}.si td.d{order:9}.si td.g{order:10}.si td.sm{order:11}}
 @media(max-width:600px){#sihome .seg,.siq .seg{gap:4px}#sihome .seg button,.siq .seg button{font-size:13px}.sif.s4{grid-template-columns:repeat(2,minmax(0,1fr))}.sif.s4 label:last-child{grid-column:1/-1}.sig>div{padding:14px}.sig b{font-size:19px}.day em{font-size:10px;padding:0 3px}}
 
 /* 첫 화면 : 업데이트 줄, 매매약정과 최저매물호가 */
@@ -354,12 +354,19 @@ h2.lt.lt0{margin:0 0 12px}.sk{margin-top:40px}.siq{padding:16px 18px 18px;margin
 
 /* v290 : 목록의 글씨 크기와 굵기를 모든 칸에서 같게 (휴대폰 카드는 제목과 금액을 굵게 둔다) */
 @media(min-width:761px){.dq td,.dq td.cx,.dq td.am,.dq td.mvc,.dq td.ty,.dq td.cx :is(b,.nm),.dq td.mvc b,.si td.cx,.si td.cx .nm,.si td.g,.si td.g *,.si td.ch,.si td.ch *{font-size:14px!important;font-weight:400!important}.dq td.mvc .mv i,.si td.ch .mv i{font-size:11px!important}.dq td.nt{font-size:14px;line-height:1.3}}
+
+/* v300 : 구역 화면의 최저매물호가 표도 모든 칸을 같은 글씨로 */
+#list .at td,#list .at td :is(b,span,small){font-size:14px;font-weight:400}#list .at td .mv i{font-size:11px}#list .at td small{font-size:12px}
+@media(min-width:761px){.dq .pvb b{font-size:14px;font-weight:400}}
+
+/* v310 : 최근 매매가 약정이면 날짜 아래에 표시 */
+small.yk{margin-left:4px;font-size:12px;color:var(--sub)}#list .at td small.yk{display:block;margin:0}@media(min-width:761px){small.yk{display:block;margin:0;line-height:1.2}}
 </style></head><body>
 <header><a class="brand" href="#" data-go="b">압구정 인사이드</a><nav id="nav" aria-label="메뉴"></nav><div class="act"><a href="https://blog.naver.com/apgujeong_sinsa" target="_blank" rel="noopener" aria-label="네이버 블로그">블로그</a></div></header>
 <main id="m"><p>데이터를 불러오는 중…</p></main>
 <div class="wrap"><aside class="disc" id="disc"></aside><div class="util"><button id="mode" type="button">밝게 / 어둡게</button><span id="adm" hidden>관리자용</span></div></div>
 <footer><div class="wrap ft"><div class="nm"><small>APGUJEONG INSIDE</small><strong>압구정 <em>인사이드</em><br>공인중개사사무소</strong><p><i></i>대표 오정훈</p></div><div class="ct"><a class="n" href="tel:01021320815">010-2132-0815</a><span>서울 강남구 도산대로34길 36</span><span class="r">등록번호 11680-2026-00312</span><a href="https://blog.naver.com/apgujeong_sinsa" target="_blank" rel="noopener">네이버 블로그 바로가기</a></div></div></footer>
-<script src="insight.js?v=22"></script><script src="kakao.js?v=51"></script><script src="views.js?v=290"></script><script src="deal.js?v=290"></script><script src="plan.js?v=290"></script>
+<script src="insight.js?v=22"></script><script src="kakao.js?v=51"></script><script src="views.js?v=310"></script><script src="deal.js?v=310"></script><script src="plan.js?v=310"></script>
 <script>
 let D,tab='1';const $=s=>document.querySelector(s),Z='123456'.split('');
 const f=(n,p=2)=>n==null||!isFinite(n)?'-':(+n).toLocaleString('ko-KR',{maximumFractionDigits:p});

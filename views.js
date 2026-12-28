@@ -277,11 +277,13 @@ const askD=()=>ABASE()?md(ABASE()[0]):'직전';
 const lowOf=(...a)=>{const x=a.filter(n=>n!=null);return x.length?Math.min(...x):null};
 const askC=(k,gen,own)=>{const b=ABASE();if(!b||!b[1])return null;const p=b[1][k]?lowOf(...b[1][k]):null,n=lowOf(gen,own);return n==null?null:p==null?'n':+(n-p).toFixed(2)}; // 집주인과 일반을 합친 최저값의 변동
 const AK=()=>D._ak||(D._ak=!D.asks?[]:D.asks.rows.map(r=>{const[z,nm,py,land,gen,gc0,own,oc0]=r,k=nm+'|'+py,oc=askC(k,gen,own),gc=oc,q=MM().all.filter(d=>IN.key(d)==k),ld=lastDeal(nm,py),e=ld?ld[6]:null,ask=own??gen,
- last=q.filter(d=>!reReport(d)).pop()||q[q.length-1]||null,y=(D.pledges||[]).filter(p=>p[1]==nm&&p[3]==py&&p[6]&&!/해지|취소/.test(p[7])).sort((a,b)=>b[2].localeCompare(a[2])),yp=y.length?y:null;
- return{z,nm,py,k,land,gen,gc,own,oc,ask,src:own!=null?'집주인':'일반',e,weak:false,g:e?ask/e-1:null,jp:land?ask/land:null,last,yp,y:y.map(p=>p[6])}}));
+ last=q.filter(d=>!reReport(d)).pop()||q[q.length-1]||null,y=(D.pledges||[]).filter(p=>p[1]==nm&&p[3]==py&&p[6]&&!/해지|취소/.test(p[7])).sort((a,b)=>b[2].localeCompare(a[2])||(b[15]||0)-(a[15]||0)),yp=y.length?y:null,
+ lt=y[0]&&(!last||y[0][2]>=last[2])?{o:y[0],y:1}:last?{o:last,y:0}:null,lg=lt&&Date.parse(D.asks.date)-Date.parse(lt.o[2])<=365*864e5?ask/lt.o[6]-1:null;
+ return{z,nm,py,k,land,gen,gc,own,oc,ask,src:own!=null?'집주인':'일반',e,weak:false,g:e?ask/e-1:null,lt,lg,jp:land?ask/land:null,last,yp,y:y.map(p=>p[6])}}));
 const yakCell=o=>{if(!o.yp)return'-';const v=[...new Set(o.y)].sort((a,b)=>a-b),d=o.yp[0][2].slice(5).replace('-','/');return`<b>${f2(v[0])}${v.length>1?'~'+f2(v[v.length-1]):''}</b><br><small>${o.yp.length>1?`${o.yp.length}건 · 최근 `:''}${d}</small>`};
 const COST=.035+.0077; // 취득세 3.5%(1주택) + 중개보수 0.7%+부가세 : 총 투자금액 계산과 같은 기준
-const mv=v=>v==='n'?'<span class="np">신규</span>':v==null?'-':v?mvT(v):'<span class="np">그대로</span>';
+const ltD=o=>o.lt?'<span>'+sd8(o.lt.o[2])+(o.lt.y?'<small class="yk">약정</small>':'')+'</span>':'-'; // 최근 매매의 날짜. 약정이면 아래에 적는다
+const mv=v=>v==='n'?'<span class="np">신규</span>':v==null?'-':v?mvT(v):'-';
 const askDay=()=>D.asks.date.replace(/-/g,'.'),askSrc=()=>{const o=Math.round((Date.parse(D.asof)-Date.parse(D.asks.date))/864e5);return`${askDay()} 네이버페이 부동산 매매 광고를 조사한 단지·평형별 최저값입니다.${o>6?` <b>조사한 지 ${o}일이 지나 지금과 다를 수 있습니다.</b>`:''} 이미 팔렸거나 조건이 다른 매물일 수 있으니 실제 매물은 상담으로 확인하세요.`};
 const CHN=()=>`최저값 변동은 집주인 매물과 일반 매물을 합친 최저값을 ${askD()} 조사와 비교한 차이입니다.`;
 const HOUSE='집주인 호가는 네이버의 집주인 확인 표시가 있는 매물의 최저가이고, 집주인 매물이 없으면 일반 매물의 최저가를 씁니다.';
@@ -301,7 +303,7 @@ function askSection(z,full){
  ${tv(['구역','단지','평형','집주인 최저','일반 최저','최근 실거래신고','최근 신고 대비','지분평당가'],all.slice().sort((x,y)=>x.py-y.py||x.z-y.z).map(o=>tr([o.z,o.nm,o.py,o.own==null?'-':f2(o.own),o.gen==null?'-':f2(o.gen),o.e?f2(o.e):'-',o.g==null?'-':pc(o.g),o.jp?o.jp.toFixed(2):'-'])))}`}
 /* 구역별 현황 : 최저매물호가 표 */
 function askTable(z){const a=AK().filter(o=>o.z==z);if(!a.length)return'<p class="note">최저매물호가 자료가 없습니다.</p>';
- return`<p class="note">금액 단위는 억입니다. 집주인 매물과 일반 매물은 각각의 최저매물호가입니다. 신고 대비는 1년 안의 마지막 실거래신고와 비교한 값이고, ${CHN()} ${HOUSE} ${askSrc()}${a.some(o=>o.yp)?`<br><b>${PNOTE}</b>`:''}</p>`+'<p class="unit">금액 단위: 억</p><div class="at">'+table(['단지명','평형','집주인 매물','일반 매물','최저값 변동','매매약정','신고 대비','지분평당가','최근 신고','계약일','투자금액'],a.map(o=>tr([`<b>${o.nm}</b>`,o.py,o.own==null?'-':f2(o.own),o.gen==null?'-':f2(o.gen),mv(o.oc),yakCell(o),o.g==null?'-':`<span class="${cls(o.g)}">${pc(o.g)}</span>`,o.jp?o.jp.toFixed(2):'-',o.last?f2(o.last[6]):'-',o.last?sd8(o.last[2]):'-',`<button type="button" class="lk" data-calc="${o.z}|${o.nm}|${o.py}">계산하기</button>`])))+'</div>'}
+ return`<p class="note">금액 단위는 억입니다. 집주인 매물과 일반 매물은 각각의 최저매물호가입니다. 최근 매매는 매매약정과 실거래신고 가운데 더 최근 금액이고, 최근 대비는 1년 안의 최근 매매와 비교한 값입니다. ${CHN()} ${HOUSE} ${askSrc()}${a.some(o=>o.yp)?`<br><b>${PNOTE}</b>`:''}</p>`+'<p class="unit">금액 단위: 억</p><div class="at">'+table(['단지명','평형','집주인 매물','일반 매물','최저값 변동','매매약정','최근 대비','지분평당가','최근 매매','날짜','투자금액'],a.map(o=>tr([`<b>${o.nm}</b>`,o.py,o.own==null?'-':f2(o.own),o.gen==null?'-':f2(o.gen),mv(o.oc),yakCell(o),o.lg==null?'-':`<span class="${cls(o.lg)}">${pc(o.lg)}</span>`,o.jp?o.jp.toFixed(2):'-',o.lt?f2(o.lt.o[6]):'-',ltD(o),`<button type="button" class="lk" data-calc="${o.z}|${o.nm}|${o.py}">계산하기</button>`])))+'</div>'}
 /* 총 투자금액 : 최저매물호가를 매매가에 넣기 */
 const Z3P={'현대3차33':'61-64','현대14차32':'203-206','현대5차35':'71-72','현대10차35':'202','현대13차36':'208-211','현대1차43':'31-33','현대4차44':'51-56','현대6차48':'73-87','현대7차48':'73-87','현대10차50':'201','현대6차52':'75-86','현대7차52':'75-86','현대2차53':'24-25','현대1차54':'20-23','현대2차54':'20-23','현대1차65':'12-13','현대2차65':'10-11','현대6차65':'79-85','현대7차65':'79-85','현대7차80':'76','현대빌라트73':'v1','대림빌라트76':'v2'};
 const prevIdx=(c,o)=>{const ns=s=>String(s).replace(/\s/g,'');let i=o.z=='3'?c.prev.findIndex(p=>p.id==Z3P[o.nm+o.py]):c.prev.findIndex(p=>ns(p.g)==o.nm&&parseInt(p.row)==o.py);if(i<0&&o.z!='3')i=c.prev.findIndex(p=>ns(p.g)==o.nm&&Math.abs(parseInt(p.row)-o.py)==1);return i};
