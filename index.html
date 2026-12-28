@@ -403,12 +403,15 @@ small.yk{margin-left:4px;font-size:12px;color:var(--sub)}#list .at td small.yk{d
 /* v460 : 구역별 거래량 그래프 */
 .vz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 26px;margin-top:6px}.vz>div{border-top:1px solid var(--ink);padding-top:10px;min-width:0}.vz p{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 6px}.vz p b{font-family:var(--serif);font-size:18px;font-weight:800}.vz p span{font-size:15px;font-variant-numeric:tabular-nums}.vz .on p b{color:var(--num)}.vz .on{border-top:3px solid var(--num);padding-top:8px}
 @media(max-width:700px){.vz{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}.vz p b{font-size:16px}.vz p span{font-size:14px}.vz svg text{font-size:10.5px}.vz svg text.vn{font-size:9.5px}}
+
+/* v470 : 구역별 그래프의 구분 */
+.vz p span small{font-size:13px;color:var(--sub);margin-left:7px}@media(max-width:700px){.vz p span small{font-size:12px;margin-left:5px}}
 </style></head><body>
 <header><a class="brand" href="#" data-go="b">압구정 인사이드</a><nav id="nav" aria-label="메뉴"></nav><div class="act"><a href="https://blog.naver.com/apgujeong_sinsa" target="_blank" rel="noopener" aria-label="네이버 블로그">블로그</a></div></header>
 <main id="m"><p>데이터를 불러오는 중…</p></main>
 <div class="wrap"><aside class="disc" id="disc"></aside><div class="util"><button id="mode" type="button">밝게 / 어둡게</button><span id="adm" hidden>관리자용</span></div></div>
 <footer><div class="wrap ft"><div class="nm"><small>APGUJEONG INSIDE</small><strong>압구정 <em>인사이드</em><br>공인중개사사무소</strong><p><i></i>대표 오정훈</p></div><div class="ct"><a class="n" href="tel:01021320815">010-2132-0815</a><span>서울 강남구 도산대로34길 36</span><span class="r">등록번호 11680-2026-00312</span><a href="https://blog.naver.com/apgujeong_sinsa" target="_blank" rel="noopener">네이버 블로그 바로가기</a></div></div></footer>
-<script src="insight.js?v=22"></script><script src="kakao.js?v=51"></script><script src="views.js?v=460"></script><script src="deal.js?v=460"></script><script src="plan.js?v=460"></script>
+<script src="insight.js?v=22"></script><script src="kakao.js?v=51"></script><script src="views.js?v=470"></script><script src="deal.js?v=470"></script><script src="plan.js?v=470"></script>
 <script>
 let D,tab='1';const $=s=>document.querySelector(s),Z='123456'.split('');
 const f=(n,p=2)=>n==null||!isFinite(n)?'-':(+n).toLocaleString('ko-KR',{maximumFractionDigits:p});
