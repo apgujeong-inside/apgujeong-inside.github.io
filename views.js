@@ -17,7 +17,7 @@ const mvT=x=>x==null?'<span class="mv"><i></i><b>-</b></span>':`<span class="mv 
 // 숫자 칸 : 오른쪽 줄 맞춤, 추정한 값이면 숫자 옆에 '추정'
 const nw=(t,est)=>`<span class="numc">${est&&t!='-'?'<em class="est">추정</em>':''}${t}</span>`;
 // 대지지분(평) : 세대 자료의 ㎡ 값으로 되돌려 소수점 셋째 자리까지
-const landT=x=>{if(!x)return'-';const M=D._lm||(D._lm=(()=>{const m={};Z.forEach(z=>D.zones[z].b.forEach(b=>m[b[2]]=b[6]));return m})());return((M[x]||x*3.305785)/3.305785).toFixed(3)};
+const landT=x=>{if(!x)return'-';const M=D._lm||(D._lm=(()=>{const m={};Z.forEach(z=>D.zones[z].b.forEach(b=>m[b[2]]=b[6]));return m})());return((M[x]||x*3.305785)/3.305785).toFixed(2)};
 // 약정의 동·층이 정해지지 않았으면 공시가·대지지분(과 그 값으로 계산한 수치)은 추정이다. p[16]=엑셀의 산정기준
 const pEst=p=>!p[4]||!p[5]||!!(p[16]&&p[16]!='동·층');
 const pWhy=p=>!p[4]&&!p[5]?'동·층 미확정':!p[4]?'동 미확정':!p[5]?'층 미확정':pEst(p)?'면적 기준 추정':'';

@@ -330,7 +330,7 @@ ol.hs li::before{content:'';position:absolute;left:138px;top:6px;width:10px;heig
 .pvb b{font-weight:500;font-variant-numeric:tabular-nums}.pvb small{color:var(--sub);font-size:12px}.pb button:first-child{background:var(--card);color:var(--ink);border-color:var(--ink)}.amt small.vb{white-space:normal}
 @media(min-width:761px){.dq th,.dq th.l,.dq th.r,.si th,.si th:nth-child(2),#list .sc th,#list .pt th,#list .at th:first-child{text-align:center!important;padding:0 2px!important}.dq th button{position:relative}.dq .ar{position:absolute;left:100%;top:0;margin-left:2px;font-style:normal}
 .dq td,.dq :is(td.cx,td.kd2,td.nt,td.sm,td.am,td.mvc),.si :is(td,td:nth-child(2)),#list .sc td,#list .pt td,#list .at :is(td,td:first-child){text-align:center;padding-left:2px!important;padding-right:2px!important}
-.dq .numc,.si .numc{position:relative;display:inline-flex;justify-content:flex-end;width:5ch;white-space:nowrap}.dq .w6 .numc,.si .sm .numc{width:6ch}.dq .w4 .numc{width:4ch}.dq td.e .numc,.si td.nz .numc{justify-content:center}.dq td.e .mv{display:inline}.dq td.e .mv i{display:none}.dq tr.x .am .numc{text-decoration:line-through}.si .numc small{position:absolute;left:100%;margin-left:4px}.dq .est{position:absolute;right:100%;margin-right:4px}
+.dq .numc,.si .numc{position:relative;display:inline-flex;justify-content:flex-end;width:5ch;white-space:nowrap}.dq .w6 .numc,.si .sm .numc{width:5ch}.dq .w4 .numc{width:4ch}.dq td.e .numc,.si td.nz .numc{justify-content:center}.dq td.e .mv{display:inline}.dq td.e .mv i{display:none}.dq tr.x .am .numc{text-decoration:line-through}.si .numc small{position:absolute;left:100%;margin-left:4px}.dq .est{position:absolute;right:100%;margin-right:4px}
 .dq td.cx :is(b,.nm){display:inline-block;min-width:76px;text-align:left}.dq td.kd2 .kn{min-width:80px}.si td.cx .nm{min-width:76px;text-align:left}.dq .pvb{display:block;line-height:1.35}.dq .pvb b,.dq .pvb small{display:block;white-space:nowrap}.dq .pvb b{font-size:13.5px}.dq td.nt{padding-left:6px!important;padding-right:6px!important}.dq .nx{text-align:center}}
 @media(max-width:760px){.dq td.sm{order:7}.dq td.pv{order:6;flex:1 1 100%;color:var(--sub)}.dq td.pv::before{content:attr(data-l)}.dq td.pv.e{display:none}.pvb b{color:var(--ink)}.ub{flex-wrap:wrap}.ub .unit{text-align:left;font-size:12px}.bsw span{flex:none}}
 
@@ -345,7 +345,7 @@ h2.lt.lt0{margin:0 0 12px}.sk{margin-top:40px}.siq{padding:16px 18px 18px;margin
 <main id="m"><p>데이터를 불러오는 중…</p></main>
 <div class="wrap"><aside class="disc" id="disc"></aside><div class="util"><button id="mode" type="button">밝게 / 어둡게</button><span id="adm" hidden>관리자용</span></div></div>
 <footer><div class="wrap ft"><div class="nm"><small>APGUJEONG INSIDE</small><strong>압구정 <em>인사이드</em><br>공인중개사사무소</strong><p><i></i>대표 오정훈</p></div><div class="ct"><a class="n" href="tel:01021320815">010-2132-0815</a><span>서울 강남구 도산대로34길 36</span><span class="r">등록번호 11680-2026-00312</span><a href="https://blog.naver.com/apgujeong_sinsa" target="_blank" rel="noopener">네이버 블로그 바로가기</a></div></div></footer>
-<script src="insight.js?v=22"></script><script src="kakao.js?v=51"></script><script src="views.js?v=220"></script><script src="deal.js?v=220"></script><script src="plan.js?v=220"></script>
+<script src="insight.js?v=22"></script><script src="kakao.js?v=51"></script><script src="views.js?v=230"></script><script src="deal.js?v=230"></script><script src="plan.js?v=230"></script>
 <script>
 let D,tab='1';const $=s=>document.querySelector(s),Z='123456'.split('');
 const f=(n,p=2)=>n==null||!isFinite(n)?'-':(+n).toLocaleString('ko-KR',{maximumFractionDigits:p});
@@ -365,7 +365,7 @@ function zone(z){
  const Zd=D.zones[z],S=D.stages,st=S.zones[z];
  const U=Zd.u.split(';').map(s=>{const[d,h,i,g]=s.split(','),b=Zd.b[i];return{d,h,g:+g,n:Zd.n[b[0]],area:b[1],land:b[2],py:b[3]}});
  const M={};Zd.b.forEach(b=>M[b[2]]=b[6]);
- const land=p=>{if(!p)return'-';const m=M[p]||p*3.305785;return`${(m/3.305785).toFixed(3)}평(${m.toFixed(2)}㎡)`};
+ const land=p=>{if(!p)return'-';const m=M[p]||p*3.305785;return`${(m/3.305785).toFixed(2)}평(${m.toFixed(2)}㎡)`};
  const SEG={'사업시행계획인가':5,'감정평가·분양신청':6,'관리처분계획':7,'이주·철거':8};
  const dots=i=>{const a=(st.schedule||[]).filter(r=>SEG[r[0]]==i);return a.map((r,k)=>`<button type="button" class="dot${r[3]?' k':''}" style="left:${(k+1)/(a.length+1)*100}%" data-t="${r[1]} · ${r[2]} (예정)" aria-label="${r[1]} ${r[2]}"></button>`).join('')};
  const pl=st.plan,cur=Math.max(0,st.now-1),curNote=st.now?'완료 · 다음은 '+S.steps[st.now]:'진행 중'; // now = 다음에 넘어야 할 단계, cur = 마지막으로 마친 단계
@@ -390,7 +390,7 @@ function zone(z){
 ['#py','#cx','#dg','#ho'].forEach(i=>$(i).onchange=pick);pick();
  const list=k=>{$('#flt').hidden=k!='d';$('#flt').style.display=k=='d'?'':'none';if(k=='d'){const all=D.deals.filter(d=>d[0]==z);
    const num=(x,y)=>String(x).localeCompare(String(y),'ko',{numeric:true});
-   const sel={'#fcx':new Set(PRE?[PRE.nm]:[]),'#fpy':new Set(PRE?[String(PRE.py)]:[]),'#fdg':new Set(),'#fln':new Set()},name={'#fcx':'단지','#fpy':'평형','#fdg':'동','#fln':'대지지분'},lp=v=>((M[v]||v*3.305785)/3.305785).toFixed(3);
+   const sel={'#fcx':new Set(PRE?[PRE.nm]:[]),'#fpy':new Set(PRE?[String(PRE.py)]:[]),'#fdg':new Set(),'#fln':new Set()},name={'#fcx':'단지','#fpy':'평형','#fdg':'동','#fln':'대지지분'},lp=v=>((M[v]||v*3.305785)/3.305785).toFixed(2);
    const fill=(id,arr,unit,show=x=>x)=>{const v=[...new Set(arr.map(String))].sort(num),S=sel[id];[...S].forEach(x=>{if(!v.includes(x))S.delete(x)});
     $(id+' div').innerHTML=v.map(x=>`<label><input type="checkbox" value="${x}"${S.has(x)?' checked':''}> ${show(x)}${unit}</label>`).join('');
     $(id+' summary').textContent=name[id]+' '+(S.size?[...S].sort(num).map(x=>show(x)+unit).join(', '):'전체')};
