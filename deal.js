@@ -335,7 +335,7 @@ const md=t=>+t.slice(5,7)+'/'+ +t.slice(8,10);
 function freshBar(){const op=D.deals.map(d=>d[12]).filter(t=>/^\d{4}-\d\d-\d\d$/.test(t||'')).sort().pop(),nw=NEWS(()=>1).filter(n=>/^\d{4}-\d\d-\d\d$/.test(n.d)).sort((a,b)=>b.d.localeCompare(a.d))[0],y=YP()[0],
  B=(at,t,dt,s)=>dt?`<button type="button" data-hs="${at}"><small>${t}</small><b>${dAgo(dt)}</b><span>${md(dt)} ${s}</span></button>`:'';
  return`<div class="upd" role="group" aria-label="자료별 마지막 업데이트">${B('tops','매매약정',y&&y[2],y?`${y[1]} ${y[3]}평`:'')}${B('tops','최저매물호가',D.asks&&D.asks.date,'매물 조사')}${B('brief','실거래신고',op,'새로 올라옴')}${B('news','재건축 소식',nw&&nw.d,nw?(nw.z=='0'?'공통':nw.z+'구역'):'')}</div>`}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-hs]');if(b&&$('#'+b.dataset.hs))$('#'+b.dataset.hs).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-hs]');if(b&&b.dataset.hs=='brief'&&$('#brief')){BR.k='o';BR.all=true;calendar()}if(b&&$('#'+b.dataset.hs))$('#'+b.dataset.hs).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})});
 const nwRow=(o,k,s,v,t)=>`<li><button type="button" data-sk="${k}"><span class="l"><b>${o}</b><small>${s}</small></span><span class="p"><b>${v}<i>억</i></b><small>${t}</small></span></button></li>`;
 const yRow=p=>{const l=pledgeBase(p),n=p[2]==TODAY();return nwRow(`${p[1]} ${p[3]}평${n?'<em class="new">새 약정</em>':''}`,`${p[0]}|${p[1]}|${p[3]}`,`${p[0]}구역${p[5]?' · '+p[5]+'층':''} · ${md(p[2])} 약정`,f2(p[6]),l?`직전 ${f2(l.b.amt)}보다 ${mvT(l.v)}`:'비교할 매매 없음')};
 /* 첫 화면 지도 옆 : 최근 매매약정과 구역별 가장 낮은 매물 */
