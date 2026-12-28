@@ -43,12 +43,18 @@ function pledgeBase(p){const q=prevDeal(p).b;let b=null;D.pledges.forEach(o=>{if
  const y=b&&(!q||b[2]>=q[2]),r=y?b:q;return r?{v:+(p[6]-r[6]).toFixed(2),b:bsO(r,y,p[2])}:null}
 
 /* ───────── 오늘의 압구정 (첫 화면) ───────── */
-let BR={z:'all',k:'',m:null,d:null,all:false}; // all : 고른 종류의 그달 기록을 모두 보여 주는 상태
+let BR={z:'all',k:'',m:null,d:null,all:false,s:''}; // all : 고른 종류의 그달 기록을 모두 보여 주는 상태
 const LAND={"미성1차|34":18.65,"미성1차|50":27.29,"미성1차|58":32.14,"미성2차|32":10.96,"미성2차|47":17.47,"미성2차|56":20.75,"신현대9차|35":19.02,"신현대9차|50":26.7,"신현대11차|35":18.9,"신현대11차|36":18.9,"신현대11차|57":28.8,"신현대11차|61":30.84,"신현대12차|35":18.2,"신현대12차|39":20.25,"신현대12차|51":26.25,"신현대12차|56":28.76,"신현대12차|60":30.88,"현대1차|43":17.57,"현대1차|54":21.97,"현대1차|65":26.28,"현대2차|53":21.97,"현대2차|54":21.97,"현대2차|65":26.28,"현대3차|33":12.77,"현대4차|44":36.5,"현대5차|35":17.64,"현대6차|48":22.84,"현대6차|52":24.2,"현대6차|65":30.42,"현대7차|48":22.39,"현대7차|52":24.2,"현대7차|65":30.42,"현대7차|80":37.75,"현대10차|35":17.66,"현대10차|50":25.11,"현대13차|36":21.85,"현대14차|32":17.27,"현대65동|81":35,"대림빌라트|76":25.48,"현대빌라트|73":25.86,"현대8차|35":18.77,"현대8차|54":28.42,"한양3차|39":17.71,"한양3차|55":25.49,"한양4차|33":15.11,"한양4차|69":36.08,"한양6차|35":19.28,"한양6차|53":27.39,"한양1차|20":9,"한양1차|27":11,"한양1차|32":14,"한양1차|37":16,"한양1차|41":17.99,"한양2차|49":24.4,"한양2차|59":29.54,"한양2차|86":41.52,"한양5차|32":15.09,"한양5차|40":18.13,"한양5차|54":25.35,"한양7차|35":19.13,"한양7차|46":24.46,"한양8차|64":34,"한양8차|67":35.86};
 function fixData(j){const ok=t=>/^\d{4}-\d\d-\d\d$/.test(t||'')&&t<=TODAY(),l=[...j.deals.flatMap(d=>[d[12],d[8]==2?d[14]:'']),...j.permits.map(p=>p[2]),...(j.pledges||[]).map(p=>p[2])].filter(ok).sort().pop();if(l&&(!j.asof||l>j.asof))j.asof=l;if(j.asks)j.asks.rows.forEach(r=>{if(r[3]==null)r[3]=LAND[r[1]+'|'+r[2]]??null});return j}
 const TODAY=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'}); // 한국 시간 기준 오늘
 const OPEN0='2026-12'; // 매매약정 기록을 시작한 달
 const KIND={o:['실거래신고','k-o'],p:['토지거래허가','k-p'],c:['매매해제','k-c'],y:['매매약정','k-y']};
+// 합계 안의 구분. 해제 후 재신고는 엑셀 비고에 적기 시작한 달부터 나눌 수 있다
+const SUBK={o:[['n','신규신고'],['r','해제 후 재신고']],p:[['ok','허가'],['w','복지시설'],['no','불허가'],['cancel','취소']]},
+ subOf=(k,r)=>k=='o'?(reReport(r)?'r':'n'):k=='p'?(r[4]=='no'||r[4]=='cancel'?r[4]:String(r[5]).includes('복지')?'w':'ok'):'',
+ RE0=()=>D._re0||(D._re0=D.deals.filter(r=>r[8]!=2&&reReport(r)).reduce((m,r)=>r[2]<m?r[2]:m,'9999-12').slice(0,7)),
+ subN=(k,a,m)=>!SUBK[k]||(k=='o'&&m<RE0())?[]:SUBK[k].map(([c,t])=>[c,t,a.filter(r=>subOf(k,r)==c).length]).filter(x=>x[2]),
+ subT=(k,a,m)=>subN(k,a,m).map(x=>x[1].replace('해제 후 ','')+' '+x[2]).join(' · ');
 function events(z){const E={},add=(dt,k,r)=>{if(!/^\d{4}-\d\d-\d\d/.test(dt||''))return;const o=E[dt]=E[dt]||{o:[],p:[],c:[],y:[]};o[k].push(r)},ok=r=>z=='all'||r[0]==z;
  D.deals.filter(ok).forEach(d=>{if(d[8]==2)add(d[14],'c',d);else add(d[2],'o',d)}); // 실거래신고는 계약일, 매매해제는 해제일
  D.permits.filter(ok).forEach(p=>add(p[2],'p',p));D.pledges.filter(ok).forEach(p=>add(p[2],'y',p));return E}
@@ -107,7 +113,7 @@ const CNTBY={o:'계약일',p:'허가일',y:'약정일',c:'해제일'};
 function calendar(foc){
  const E=events(BR.z);const now=TODAY();if(!BR.m){BR.d=now;BR.m=now.slice(0,7)}
  const y=+BR.m.slice(0,4),m=+BR.m.slice(5),first=new Date(Date.UTC(y,m-1,1)).getUTCDay(),last=new Date(Date.UTC(y,m,0)).getUTCDate(),pm=IN.addM(BR.m,-1),ks=BR.k?[BR.k]:KO,sum=(ym,k)=>Object.keys(E).filter(d=>d.startsWith(ym)).reduce((s,d)=>s+E[d][k].length,0);
- const sub=k=>`<span class="bs">${CNTBY[k]} 기준</span>${k=='y'&&pm<OPEN0?'':`<span class="pv">전월 ${sum(pm,k)}건</span>`}`;
+ const sub=k=>`<span class="bs">${CNTBY[k]} 기준</span>${k=='y'&&pm<OPEN0?'':`<span class="pv">전월 ${sum(pm,k)}건</span>`}${(t=>t?`<span class="sbl">${t}</span>`:'')(subT(k,Object.keys(E).filter(d=>d.startsWith(BR.m)).flatMap(d=>E[d][k]),BR.m))}`;
  let cells='<span class="day off"></span>'.repeat(first);
  for(let d=1;d<=last;d++){const dt=`${BR.m}-${String(d).padStart(2,'0')}`,e=E[dt],g=e?ks.filter(k=>e[k].length):[],n=g.reduce((s,k)=>s+e[k].length,0);
   cells+=`<button type="button" class="day h${!n?0:n<3?1:n<9?2:3}${dt==BR.d&&!BR.all?' sel':''}${dt==now?' now':''}" data-d="${dt}" aria-pressed="${dt==BR.d&&!BR.all}" aria-label="${m}월 ${d}일${dt==now?' 오늘':''} ${n}건"><b>${d}</b>${dt==now?'<em>오늘</em>':''}${g.map(k=>`<i class="many">${SHORT[k]} ${e[k].length}</i>`).join('')}${n?`<i class="few">${n}건</i>`:''}</button>`}
@@ -118,8 +124,8 @@ function calendar(foc){
  <div class="ti" style="margin:12px 0 0"><span>위 네 칸을 누르면 그달 기록이 모두, 날짜를 누르면 그날 기록이 나옵니다</span><div class="lgd">적음<i style="background:var(--l1)"></i><i style="background:var(--l2)"></i><i style="background:var(--l3)"></i>많음</div></div>
  ${ms.length?`<p class="note"><b>이달 재건축 일정</b><br>${ms.join('<br>')}</p>`:''}<p class="note">실거래신고는 계약한 날로 셉니다. 계약 후 30일 안에 신고하므로 최근 달의 건수는 앞으로 더 늘어날 수 있습니다.</p></div><div id="dayBox"></div></div>`;
  $('#bz').onclick=e=>{const z=e.target.dataset.z;if(z){BR.z=z;calendar(`#bz [data-z="${z}"]`)}};
- $('.kd').onclick=e=>{const b=e.target.closest('[data-k]');if(b){const k=b.dataset.k,off=BR.k==k&&BR.all;BR.k=off?'':k;BR.all=!off;calendar(`.kd [data-k="${b.dataset.k}"]`)}};
- $('.calnav').onclick=e=>{const n=+e.target.dataset.n;if(n){BR.m=IN.addM(BR.m,n);const ds=Object.keys(E).filter(d=>d.startsWith(BR.m)).sort();BR.d=BR.m==now.slice(0,7)?now:ds[ds.length-1]||BR.m+'-01';calendar(`.calnav [data-n="${n}"]`)}};
+ $('.kd').onclick=e=>{const b=e.target.closest('[data-k]');if(b){const k=b.dataset.k,off=BR.k==k&&BR.all;BR.k=off?'':k;BR.all=!off;BR.s='';calendar(`.kd [data-k="${b.dataset.k}"]`)}};
+ $('.calnav').onclick=e=>{const n=+e.target.dataset.n;if(n){BR.s='';BR.m=IN.addM(BR.m,n);const ds=Object.keys(E).filter(d=>d.startsWith(BR.m)).sort();BR.d=BR.m==now.slice(0,7)?now:ds[ds.length-1]||BR.m+'-01';calendar(`.calnav [data-n="${n}"]`)}};
  $('.cal').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;BR.d=b.dataset.d;const sc=()=>{if($('#dayBox').getBoundingClientRect().top>innerHeight-260)$('#dayBox').scrollIntoView({behavior:'smooth',block:'start'})};if(BR.k){BR.k='';BR.all=false;calendar(`.cal [data-d="${BR.d}"]`);sc();return}document.querySelectorAll('.day.sel').forEach(x=>{x.classList.remove('sel');x.setAttribute('aria-pressed',false)});b.classList.add('sel');b.setAttribute('aria-pressed',true);dayBox(E);if($('#dayBox').getBoundingClientRect().top>innerHeight-260)$('#dayBox').scrollIntoView({behavior:'smooth',block:'start'})};
  if(foc&&foc.startsWith('.kd')&&BR.all&&innerWidth<900&&$('#dayBox').getBoundingClientRect().top>innerHeight-160)setTimeout(()=>$('#dayBox').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'}),0);
  if(foc&&$(foc))$(foc).focus({preventScroll:true});dayBox(E)}
@@ -141,7 +147,7 @@ function dayBox(E){
   return`<li><div><b>${nm}</b><small>${fl?fl+' · ':''}약정일 ${p[2]}${esc(st)}</small>${memo?`<small>${esc(memo)}</small>`:''}</div><div class="amt"><b>${f2(p[6])}억</b>${v!=null?`<small>${mvT(v)}</small><small>직전 ${q.b.nm} ${f2(q.b.amt)}</small><small>${q.b.d} ${q.b.k}</small>`:''}</div></li>`};
  // 구역 순(1→6, 기타), 같은 구역은 최근 날짜 순, 같은 날은 단지·평형 순
  const zo=r=>'123456'.includes(r[0])?+r[0]:9,srt=a=>[...a].sort((x,y)=>zo(x)-zo(y)||y[2].localeCompare(x[2])||String(x[1]).localeCompare(y[1],'ko',{numeric:true})||(+x[3]||0)-(+y[3]||0));
- const blk=(k,t,fn)=>{if(!e[k].length)return'';txt.push(`\n■ ${t} ${e[k].length}건`);return`<div><h4>${KIND[k][0]} <span class="nu">${e[k].length}건</span></h4><ul class="dl">${srt(e[k]).map(r=>fn(r,k)).join('')}</ul>${k=='y'?`<p class="note">※ ${PNOTE}</p>`:''}</div>`};
+ const blk=(k,t,fn)=>{if(!e[k].length)return'';txt.push(`\n■ ${t} ${e[k].length}건`);return`<div><h4>${KIND[k][0]} <span class="nu">${e[k].length}건</span>${(t=>t?`<small>${t}</small>`:'')(subT(k,e[k],day.slice(0,7)))}</h4><ul class="dl">${srt(e[k]).map(r=>fn(r,k)).join('')}</ul>${k=='y'?`<p class="note">※ ${PNOTE}</p>`:''}</div>`};
  const h=blk('o','실거래신고',row)+blk('p','토지거래허가',prow)+blk('y','매매약정',yrow)+blk('c','매매해제',row)+(e.y.length&&txt.push('\n※ '+PNOTE)?'':'');
  $('#dayBox').innerHTML=`${lt?`<div class="dh"><h3>오늘 ${td0.getUTCMonth()+1}월 ${td0.getUTCDate()}일 (${WD[td0.getUTCDay()]})</h3><span>0건</span></div><p class="tdn">오늘 날짜의 ${BR.k?KIND[BR.k][0]+' ':''}기록은 아직 없습니다.<br>가장 최근 기록을 보여 드립니다.</p>`:''}<div class="dh"><h3>${title}</h3><span>${cnt?KO.filter(k=>e[k].length).map(k=>SHORT[k]+' '+e[k].length).join(' · '):'0건'}</span></div>${h?`<div class="ds" tabindex="0" aria-label="그날의 기록 목록">${h}</div>${ADMIN?'<button type="button" id="cp" class="main">오늘의 압구정 글 복사</button>':''}<p class="note last">금액 아래 숫자는 ${bsN()}의 직전 매매와 비교한 차이(억)입니다. 약정은 그 전의 약정과 실거래신고 중 더 최근 것과 비교합니다. 해제 후 다시 신고된 거래는 등락을 표시하지 않고 비교 대상에서도 뺐습니다. 층과 향 차이는 반영하지 않습니다.</p>`:`<p class="note">${BR.k?'이날은 '+KIND[BR.k][0]+' 기록이 없습니다.':'이날은 기록된 내용이 없습니다.'}</p>`}`;
  if(h&&ADMIN)$('#cp').onclick=ev=>copyText(`[오늘의 압구정] ${day.slice(0,4)}년 ${title}${BR.z=='all'?'':' · '+BR.z+'구역'}\n${txt.join('\n')}\n\n${FOOT}`,ev.target)}
@@ -159,10 +165,13 @@ function monthBox(E){
    amt=`<b>${f2(r[6])}억</b>`;mv=(tag?`<small>${tag}</small>`:'')+(v!=null?`<small>${mvT(v)}</small>`:'');
    T.push(`- ${md(d)} ${nm} ${fl?fl+' ':''}${f2(r[6])}억${v?` (직전 대비 ${v>0?'+':'−'}${f2(Math.abs(v))}억)`:''}${/신고가/.test(tag)?' [신고가]':tag?' [재신고]':''}`)}
   return`<li class="${first?'f':''}"><span class="d">${first?`${md(d)}<small>${wd}</small>`:''}</span><div><b>${nm}</b>${s?`<small>${s}</small>`:''}${s2?`<small>${s2}</small>`:''}</div><div class="amt${k=='c'?' dead':''}">${amt}${mv}</div></li>`};
- const h=L.map(li).join('');
- $('#dayBox').innerHTML=`<div class="dh"><h3>${mm}월 ${KIND[k][0]}</h3><span>${L.length}건 · ${CNTBY[k]} 기준</span></div>${h?`<div class="ds mo" tabindex="0" aria-label="${mm}월 ${KIND[k][0]} 전체 목록"><ul class="dl">${h}</ul></div>`:`<p class="note">${mm}월 ${KIND[k][0]} 기록이 없습니다.</p>`}${h&&k!='c'?`<button type="button" class="mall" id="mtb">매매검색에서 표로 보기</button>`:''}${h&&ADMIN?'<button type="button" id="cp" class="main">이달 목록 글 복사</button>':''}${h&&k!='p'?`<p class="note last">${k=='y'?PNOTE:k=='c'?'해제된 거래는 시세 비교에서 뺐습니다.':`▲▼는 ${bsN()}의 직전 매매와 비교한 차이(억)입니다. 해제 후 다시 신고된 거래는 비교하지 않습니다.`}</p>`:''}`;
+ const SN=subN(k,L.map(x=>x.r),BR.m);if(!SN.some(x=>x[0]==BR.s))BR.s='';
+ const grp=(SN.length?SN.filter(x=>!BR.s||x[0]==BR.s):[['','',0]]).map(([c,t,n])=>{pd='';if(c)T.push(`${T.length?'\n':''}■ ${t} ${n}건`);return(c?`<h4>${t} ${n}건</h4>`:'')+`<ul class="dl">${L.filter(x=>!c||subOf(k,x.r)==c).map(li).join('')}</ul>`}).join(''),h=L.length?grp:'',
+  chip=SN.length>1?`<div class="sbs" role="group" aria-label="구분 고르기">${[['','전체',L.length],...SN].map(([c,t,n])=>`<button type="button" data-s="${c}" class="${BR.s==c?'on':''}" aria-pressed="${BR.s==c}">${t} <b>${n}</b></button>`).join('')}</div>`:'';
+ $('#dayBox').innerHTML=`<div class="dh"><h3>${mm}월 ${KIND[k][0]}</h3><span>${L.length}건 · ${CNTBY[k]} 기준</span></div>${chip}${h?`<div class="ds mo" tabindex="0" aria-label="${mm}월 ${KIND[k][0]} 전체 목록">${h}</div>`:`<p class="note">${mm}월 ${KIND[k][0]} 기록이 없습니다.</p>`}${h&&k!='c'?`<button type="button" class="mall" id="mtb">매매검색에서 표로 보기</button>`:''}${h&&ADMIN?'<button type="button" id="cp" class="main">이달 목록 글 복사</button>':''}${h&&k!='p'?`<p class="note last">${k=='y'?PNOTE:k=='c'?'해제된 거래는 시세 비교에서 뺐습니다.':`▲▼는 ${bsN()}의 직전 매매와 비교한 차이(억)입니다. 해제 후 다시 신고된 거래는 비교하지 않습니다.`}</p>`:''}`;
+ if($('.sbs'))$('.sbs').onclick=e=>{const b=e.target.closest('[data-s]');if(b){BR.s=b.dataset.s;monthBox(E);const q=document.querySelector(`.sbs [data-s="${BR.s}"]`);if(q)q.focus({preventScroll:true})}};
  if($('#mtb'))$('#mtb').onclick=()=>dealOpen({z:BR.z,t:{o:'d',p:'p',y:'y'}[k],m:'m'+BR.m});
- if(h&&ADMIN)$('#cp').onclick=ev=>copyText(`[압구정 ${KIND[k][0]}] ${BR.m.slice(0,4)}년 ${mm}월 ${L.length}건 (${CNTBY[k]} 기준)${BR.z=='all'?'':' · '+BR.z+'구역'}\n${T.join('\n')}${k=='y'?'\n\n※ '+PNOTE:''}\n\n${FOOT}`,ev.target)}
+ if(h&&ADMIN)$('#cp').onclick=ev=>copyText(`[압구정 ${KIND[k][0]}] ${BR.m.slice(0,4)}년 ${mm}월 ${BR.s?SN.find(x=>x[0]==BR.s)[2]:L.length}건 (${CNTBY[k]} 기준)${BR.z=='all'?'':' · '+BR.z+'구역'}\n${T.join('\n')}${k=='y'?'\n\n※ '+PNOTE:''}\n\n${FOOT}`,ev.target)}
 function copyText(t,b){const ok=()=>{const o=b.textContent;b.textContent='복사했습니다';setTimeout(()=>b.textContent=o,1500)},alt=()=>{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove();ok()};
  navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t).then(ok,alt):alt()}
 

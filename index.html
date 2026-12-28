@@ -386,12 +386,19 @@ small.yk{margin-left:4px;font-size:12px;color:var(--sub)}#list .at td small.yk{d
 :is(.vs,.vhm,.vt){max-height:none;border-top:1px solid var(--ink)}:is(.vs,.vhm,.vt) table{font-size:15px;font-variant-numeric:tabular-nums}:is(.vs,.vhm,.vt) :is(th,td){text-align:center;padding:0 8px;height:46px;font-weight:400}:is(.vs,.vhm,.vt) th{position:static;background:var(--soft);font-size:13px;font-weight:700;line-height:1.35}.vs th small{display:block;font-weight:400;font-size:12px;color:var(--sub)}
 :is(.vs,.vhm,.vt) table{display:table!important;width:100%!important}.vhm :is(th,td){padding:0 6px;border-left:1px solid var(--card)}.vhm th.op{outline:1px dashed var(--sub);outline-offset:-3px}.vt .lk{font-weight:400}:is(.vs,.vhm) :is(th,td):first-child{position:sticky;left:0;background:var(--card);z-index:1}:is(.vs,.vhm) th:first-child{background:var(--soft)}
 @media(max-width:600px){.vg>div{padding:18px 14px}.vtop h2{font-size:22px}.vg h3{font-size:19px}:is(.vs,.vhm,.vt) table{font-size:14px}.vper .seg button{padding:8px 10px}}
+
+/* v440 : 합계 안의 구분 */
+.kd .sbl{display:block;font-size:12px}.kd button{display:flex;flex-direction:column;justify-content:flex-start}.ds h4 small{font-size:13px;font-weight:400;font-family:var(--sans);color:var(--sub);margin-left:8px}
+.sbs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}.sbs button{height:34px;padding:0 10px;font-size:14px;border:1px solid var(--edge);background:var(--card);color:var(--ink)}.sbs b{font-weight:700}.sbs button.on{background:var(--acc);border-color:var(--acc);color:var(--card)}
+.mo h4{margin:16px 0 0!important;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.vs tr.sub td{height:36px;font-size:14px;color:var(--sub);border-top-color:transparent}.vs tr.sub td:first-child:before{content:'·';margin-right:5px}.vg .lg.vy{flex-wrap:wrap}
+@media(max-width:600px){.kd button{align-items:center}.vs :is(th,td){padding:0 5px}.kd .sbl{display:none}.sbs button{height:36px;padding:0 9px;font-size:13.5px}}
 </style></head><body>
 <header><a class="brand" href="#" data-go="b">압구정 인사이드</a><nav id="nav" aria-label="메뉴"></nav><div class="act"><a href="https://blog.naver.com/apgujeong_sinsa" target="_blank" rel="noopener" aria-label="네이버 블로그">블로그</a></div></header>
 <main id="m"><p>데이터를 불러오는 중…</p></main>
 <div class="wrap"><aside class="disc" id="disc"></aside><div class="util"><button id="mode" type="button">밝게 / 어둡게</button><span id="adm" hidden>관리자용</span></div></div>
 <footer><div class="wrap ft"><div class="nm"><small>APGUJEONG INSIDE</small><strong>압구정 <em>인사이드</em><br>공인중개사사무소</strong><p><i></i>대표 오정훈</p></div><div class="ct"><a class="n" href="tel:01021320815">010-2132-0815</a><span>서울 강남구 도산대로34길 36</span><span class="r">등록번호 11680-2026-00312</span><a href="https://blog.naver.com/apgujeong_sinsa" target="_blank" rel="noopener">네이버 블로그 바로가기</a></div></div></footer>
-<script src="insight.js?v=22"></script><script src="kakao.js?v=51"></script><script src="views.js?v=400"></script><script src="deal.js?v=400"></script><script src="plan.js?v=400"></script>
+<script src="insight.js?v=22"></script><script src="kakao.js?v=51"></script><script src="views.js?v=440"></script><script src="deal.js?v=440"></script><script src="plan.js?v=440"></script>
 <script>
 let D,tab='1';const $=s=>document.querySelector(s),Z='123456'.split('');
 const f=(n,p=2)=>n==null||!isFinite(n)?'-':(+n).toLocaleString('ko-KR',{maximumFractionDigits:p});
