@@ -376,12 +376,22 @@ small.yk{margin-left:4px;font-size:12px;color:var(--sub)}#list .at td small.yk{d
 /* v370 : 오른쪽 목록은 일반 굵기 */
 #dayBox :is(.dl b,.amt b,.mv b,.d,h4,h4 .nu,.up){font-weight:400!important}#m{-webkit-tap-highlight-color:transparent}
 @media(min-width:761px){.dq td.kd2 .kn{min-width:95px}}
+
+/* v380 : 거래량 화면 */
+.subn.n6{grid-template-columns:repeat(6,minmax(0,1fr))}@media(min-width:901px){.subn.n6 button.on{font-size:21px}}
+@media(max-width:600px){.subn.n6{grid-template-columns:repeat(3,minmax(0,1fr))}.subn.n6 button:nth-child(4){border-left:0}.subn.n6 button:nth-child(n+4){border-top:1px solid var(--edge)}}
+.vtop h2{margin:22px 0 12px;padding:0;border:0;font-size:26px}.vper{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:30px 0 16px;font-size:14px}.vper .seg{margin:0}
+.vol0{font-size:13px;color:var(--sub)}.vol0 i{display:inline-block;width:14px;height:12px;border:1px dashed var(--sub);margin-right:6px;vertical-align:-1px}.vop{fill:none;stroke:var(--sub);stroke-dasharray:4 4;stroke-width:1}
+.vg{padding-bottom:40px}.vg>div{padding:24px 26px}.vg h3{font-size:21px}.vg h3+p{font-size:14px;margin-bottom:14px}.vg .lg{font-size:13px;margin-bottom:8px}.vg svg text.vn{fill:var(--ink);font-size:11.5px}.vy .k{display:inline-block;width:34px;height:10px;margin-right:6px;vertical-align:middle}.vy .k path{fill:none}.vg .seg{margin-bottom:12px}
+:is(.vs,.vhm,.vt){max-height:none;border-top:1px solid var(--ink)}:is(.vs,.vhm,.vt) table{font-size:15px;font-variant-numeric:tabular-nums}:is(.vs,.vhm,.vt) :is(th,td){text-align:center;padding:0 8px;height:46px;font-weight:400}:is(.vs,.vhm,.vt) th{position:static;background:var(--soft);font-size:13px;font-weight:700;line-height:1.35}.vs th small{display:block;font-weight:400;font-size:12px;color:var(--sub)}
+:is(.vs,.vhm,.vt) table{display:table!important;width:100%!important}.vhm :is(th,td){padding:0 6px;border-left:1px solid var(--card)}.vhm th.op{outline:1px dashed var(--sub);outline-offset:-3px}.vt .lk{font-weight:400}:is(.vs,.vhm) :is(th,td):first-child{position:sticky;left:0;background:var(--card);z-index:1}:is(.vs,.vhm) th:first-child{background:var(--soft)}
+@media(max-width:600px){.vg>div{padding:18px 14px}.vtop h2{font-size:22px}.vg h3{font-size:19px}:is(.vs,.vhm,.vt) table{font-size:14px}.vper .seg button{padding:8px 10px}}
 </style></head><body>
 <header><a class="brand" href="#" data-go="b">압구정 인사이드</a><nav id="nav" aria-label="메뉴"></nav><div class="act"><a href="https://blog.naver.com/apgujeong_sinsa" target="_blank" rel="noopener" aria-label="네이버 블로그">블로그</a></div></header>
 <main id="m"><p>데이터를 불러오는 중…</p></main>
 <div class="wrap"><aside class="disc" id="disc"></aside><div class="util"><button id="mode" type="button">밝게 / 어둡게</button><span id="adm" hidden>관리자용</span></div></div>
 <footer><div class="wrap ft"><div class="nm"><small>APGUJEONG INSIDE</small><strong>압구정 <em>인사이드</em><br>공인중개사사무소</strong><p><i></i>대표 오정훈</p></div><div class="ct"><a class="n" href="tel:01021320815">010-2132-0815</a><span>서울 강남구 도산대로34길 36</span><span class="r">등록번호 11680-2026-00312</span><a href="https://blog.naver.com/apgujeong_sinsa" target="_blank" rel="noopener">네이버 블로그 바로가기</a></div></div></footer>
-<script src="insight.js?v=22"></script><script src="kakao.js?v=51"></script><script src="views.js?v=370"></script><script src="deal.js?v=370"></script><script src="plan.js?v=370"></script>
+<script src="insight.js?v=22"></script><script src="kakao.js?v=51"></script><script src="views.js?v=380"></script><script src="deal.js?v=380"></script><script src="plan.js?v=380"></script>
 <script>
 let D,tab='1';const $=s=>document.querySelector(s),Z='123456'.split('');
 const f=(n,p=2)=>n==null||!isFinite(n)?'-':(+n).toLocaleString('ko-KR',{maximumFractionDigits:p});
@@ -500,12 +510,12 @@ function compare(){
 }
 const tabs=[['b','오늘의 압구정'],['sise','시세·매매'],['budget','내 예산'],['z','구역 비교'],['cond','매수 조건']];
 let PRE=null; // PRE: 검색에서 넘어온 단지·평형
-const KEYS=['b','sise','z','deal','deal-zone','deal-info',...Z,'i','c','tax','check','budget','cond'],SEC=['brief','index','news'],
+const KEYS=['b','sise','z','deal','deal-zone','deal-info','vol',...Z,'i','c','tax','check','budget','cond'],SEC=['brief','index','news'],
  fromHash=()=>{const[k,q]=decodeURIComponent(location.hash.slice(1)).split('?');if(k=='deal'&&q)dealParse(q);if(k=='sise'&&q)siseParse(q);return k=='zones'?'z':KEYS.includes(k)||SEC.includes(k)||isPlan(k)?k:!k&&isPlan(SHELL())?SHELL():'b'};
 function go(k,at,pop){if(SEC.includes(k))return go('b',k,pop);const same=tab==k&&$('#m').dataset.k==k;tab=k;$('#m').dataset.k=k;const nk=GRP(k);
  $('#nav').innerHTML=tabs.map(([k,t])=>`<button type="button" data-t="${k}" class="${k==nk?'on':''}"${k==nk?' aria-current="page"':''}>${t}</button>`).join('');
  if(!pop&&!same)history.pushState(null,'',BASE+location.search+(k=='b'?'':'#'+k)); // 화면마다 주소가 생겨 바로 공유하고, 뒤로 가기도 된다
- if(k=='b'){if(!same||!$('#brief'))home()}else if(k=='z')zoneAll();else if(Z.includes(k))zone(k);else if(k=='sise')sisePage();else if(k.startsWith('deal'))dealPage(k.slice(5)||'find');else if(k=='i')insight();else if(k=='c')compare();else if(k=='budget')budgetPage();else if(k=='cond')condPage();else if(isPlan(k))planPage(k);else legacyTab(k);
+ if(k=='b'){if(!same||!$('#brief'))home()}else if(k=='z')zoneAll();else if(Z.includes(k))zone(k);else if(k=='sise')sisePage();else if(k.startsWith('deal'))dealPage(k.slice(5)||'find');else if(k=='vol')volPage();else if(k=='i')insight();else if(k=='c')compare();else if(k=='budget')budgetPage();else if(k=='cond')condPage();else if(isPlan(k))planPage(k);else legacyTab(k);
  if(!$('.subn'))subNav(k);
  const e=at&&$('#'+at);e?e.scrollIntoView({block:'start',behavior:same?'smooth':'auto'}):scrollTo(0,0)}
 const tipShow=e=>{const t=e.target.closest&&e.target.closest('.dot');if(t)$('#tip').textContent=t.dataset.t};
