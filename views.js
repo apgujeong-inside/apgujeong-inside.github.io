@@ -92,7 +92,7 @@ function home(){
  <section id="index"><div class="ti"><h2>압구정 가격지수</h2><span>같은 단지, 같은 평형끼리 비교한 최근 3년 흐름</span></div><div id="hix"><p class="note">계산하는 중…</p></div><div class="btns"><button type="button" data-go="i">가격 흐름 자세히 보기</button></div><p class="note">맨 위 지도의 금액은 구역마다 가장 낮은 매물의 호가이고, 색은 최근 12개월 평균 지분평당가가 높을수록 진합니다. 구역 모양은 서울시 도시계획사업 공간정보(2026년 9월) 기준이며, 한강과 도로, 역은 약도입니다. 정확한 경계는 고시도면으로 확인하세요.</p></section>`;
  const pick=z=>{if(!z)return;HZ=z;document.querySelectorAll('#hz button').forEach(b=>{b.classList.toggle('on',b.dataset.z==z);b.setAttribute('aria-pressed',b.dataset.z==z)});document.querySelectorAll('.zg').forEach(g=>g.classList.toggle('on',M&&g.dataset.z==z));$('#zpl').innerHTML=zonePlans(z);zoneInfo(z)};let M=0;
  $('.map svg').onclick=e=>{const g=e.target.closest('.zg');if(!g)return;M=1;pick(g.dataset.z);$('#sihome').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})};$('#hz').onclick=e=>{M=1;pick(e.target.dataset.z)};pick(HZ);
- BR.k='';BR.all=false;finder();calendar();
+ BR.k='';BR.all=false;BR.b='c';finder();calendar(); // 첫 화면은 늘 계약일 기준으로 연다
  setTimeout(()=>{const b=$('#hix');if(!b)return;const ko=m=>m.slice(0,4)+'년 '+(+m.slice(5))+'월',M=MM(),a=M.roll(M.rec,3),b0=a.find(o=>o.v!=null),ix=o=>o.v==null?null:100*Math.exp(o.v-b0.v),ml=m=>m.slice(2,4)+'.'+m.slice(5),p=a.filter(o=>o.v!=null),l=p[p.length-1],k=p.reduce((x,y)=>y.v>x.v?y:x);
   b.innerHTML=lineChart(a.map(o=>ml(o.m)),[{n:'전체',c:'var(--c2)',v:a.map(ix)}],{tip:i=>`${a[i].m} · ${a[i].v==null?'거래 부족':ix(a[i]).toFixed(1)} (${a[i].n}건)`})+`<p class="note">${ko(b0.m)} = 100. 가장 높았던 때는 ${ko(k.m)} ${ix(k).toFixed(1)}, ${ko(l.m)}은 ${ix(l).toFixed(1)}입니다. 최근 두 달은 신고가 덜 끝나 바뀔 수 있습니다.</p>`;bindTips(b)},30)}
 function zoneInfo(z){const o=ZS()[z],a=D.deals.filter(d=>d[0]==z&&d[8]!=2&&d[6]&&d[3]&&!reReport(d)).sort((x,y)=>y[2].localeCompare(x[2])).slice(0,4),K=(t,v)=>`<div><small>${t}</small><b>${v}</b></div>`;
@@ -140,24 +140,26 @@ const oth=(d,p='')=>!hasOp(d)?'':p+(byOp()?`계약일 ${d[2]}`:`실거래가 공
 // 해제된 매매의 흐름 : 계약 → 공개 → 해제
 const xOnly=(a,dt)=>a.filter(d=>d[14]!=dt); // 공개(계약)된 날 바로 해제된 거래는 그날의 매매해제에 이미 나오므로 두 번 적지 않는다
 const flow=(d,h=1)=>{const f=t=>t.slice(0,4)==(d[14]||d[2]).slice(0,4)?md(t):sd8(t),a=[['계약',d[2]],...(hasOp(d)?[['공개',d[12]]]:[]),...(d[14]?[['해제',d[14]]]:[])].sort((x,y)=>x[1].localeCompare(y[1]));return a.map(([n,t])=>h?`<span class="nb">${n} ${f(t)}</span>`:n+' '+f(t)).join(' → ')};
+const dv=v=>v?(v>0?'+':'−')+f2(Math.abs(v))+'억':'같음';
 function dayBox(E){
  if(BR.all&&BR.k)return monthBox(E);
  // 오늘 올라온 기록이 아직 없으면 그 사실을 알리고 가장 최근 기록을 이어서 보여 준다
  const td=TODAY(),cn=d=>(BR.k?[BR.k]:KO).reduce((s,k)=>s+((E[d]||{})[k]||[]).length,0),lt=BR.d==td&&!cn(td)?Object.keys(E).filter(d=>d<td&&cn(d)).sort().pop():null,day=lt||BR.d,td0=new Date(td+'T00:00:00Z');
  const e0=E[day]||{o:[],p:[],c:[],y:[],x:[]},e=BR.k?{o:[],p:[],c:[],y:[],x:[],[BR.k]:e0[BR.k]}:{...e0,x:xOnly(e0.x,day)},cnt=KO.reduce((s,k)=>s+e[k].length,0),dt=new Date(day+'T00:00:00Z'),title=`${dt.getUTCMonth()+1}월 ${dt.getUTCDate()}일 (${WD[dt.getUTCDay()]})`,txt=[];
  const dl=d=>{const rr=reReport(d),p=rr?{b:null,high:false}:prevDeal(d),v=p.b?+(d[6]-p.b[6]).toFixed(2):null;return{p,v,rr,nm:`${ZN[d[0]]} ${d[1]} ${d[3]||'-'}평`,fl:`${d[4]!='-'?d[4]+'동 ':''}${d[5]}층`}};
- const row=(d,k)=>{const x=dl(d),dd=k=='c'||k=='x';txt.push(`- ${x.nm} ${x.fl} ${f2(d[6])}억${!dd&&x.v?` (직전 대비 ${x.v>0?'+':'−'}${f2(Math.abs(x.v))}억)`:''}${!dd&&x.p.high?' [신고가]':''}${!dd&&x.rr?' [해제 후 재신고]':''}${k=='o'?oth(d,' · '):` · ${flow(d,0)}`}`);
+ const row=(d,k)=>{const x=dl(d),dd=k=='c'||k=='x';txt.push(`- ${x.nm} ${x.fl} ${f2(d[6])}억${!dd&&x.v!=null?` (직전 ${x.p.b[1]} ${f2(x.p.b[6])}억, ${bsW(x.p.b,d[2])} 대비 ${dv(x.v)})`:''}${!dd&&x.p.high?' [신고가]':''}${!dd&&x.rr?' [해제 후 재신고]':''}${k=='o'?oth(d,' · '):` · ${flow(d,0)}`}`);
   return`<li><div><b>${x.nm}</b><small>${x.fl}${dd?'':oth(d,' · ')}${d[13]=='직거래'?' · 직거래':''}</small>${dd?`<small>${flow(d)}</small>`:''}${d[15]?`<small>${won2(d[15])}</small>`:''}</div><div class="amt${dd?' dead':''}"><b>${f2(d[6])}억</b>${!dd&&x.v!=null?`<small>${x.p.high?'<span class="up">신고가</span> ':''}${mvT(x.v)}</small><small>직전 ${x.p.b[1]} ${f2(x.p.b[6])}</small><small>${bsW(x.p.b,d[2])}</small>`:!dd&&x.rr?'<small>재신고</small>':k=='x'?'<small>해제됨</small>':''}</div></li>`};
  const prow=p=>{txt.push(`- ${ZN[p[0]]} ${p[1]} ${permitLabel(p)}`);return`<li><div><b>${ZN[p[0]]} ${p[1]}</b><small>${esc(p[6]||'')}</small></div><div class="amt"><small class="${p[4]=='no'?'up':''}">${permitLabel(p)}</small></div></li>`};
- const yrow=p=>{const q=p[6]!=null?pledgeBase(p):null,v=q?q.v:null,nm=`${ZN[p[0]]} ${p[1]} ${p[3]||'-'}평`,fl=p[5]&&p[5]!='미정'?p[5]+'층':'',st=p[7]&&p[7]!='약정중'?' · '+p[7]:'',memo=/\d+\s*호/.test(p[13]||'')?'':p[13]; // 호수는 표시하지 않는다
-  txt.push(`- ${nm} ${fl?fl+' ':''}${f2(p[6])}억${q?` (직전 ${bsT(q.b).replace(/ \(.*/,'')} 대비 ${v>0?'+':v<0?'−':''}${f2(Math.abs(v))}억)`:''} · 약정일 ${p[2]}${st}`);
+ const yrow=p=>{const q=p[6]!=null?pledgeBase(p):null,v=q?q.v:null,nm=`${ZN[p[0]]} ${p[1]} ${p[3]||'-'}평`,fl=p[5]&&p[5]!='미정'?p[5]+'층':'',st=p[7]&&!/^약정(중)?$/.test(p[7])?' · '+p[7]:'',memo=/\d+\s*호/.test(p[13]||'')?'':p[13]; // 호수는 표시하지 않는다
+  txt.push(`- ${nm} ${fl?fl+' ':''}${f2(p[6])}억${q?` (직전 ${q.b.nm} ${f2(q.b.amt)}억, ${q.b.w} 대비 ${dv(v)})`:''} · 약정일 ${p[2]}${st}`);
   return`<li><div><b>${nm}</b><small>${fl?fl+' · ':''}약정일 ${p[2]}${esc(st)}</small>${memo?`<small>${esc(memo)}</small>`:''}</div><div class="amt"><b>${f2(p[6])}억</b>${v!=null?`<small>${mvT(v)}</small><small>직전 ${q.b.nm} ${f2(q.b.amt)}</small><small>${q.b.w}</small>`:''}</div></li>`};
  // 구역 순(1→6, 기타), 같은 구역은 최근 날짜 순, 같은 날은 단지·평형 순
  const zo=r=>'123456'.includes(r[0])?+r[0]:9,srt=a=>[...a].sort((x,y)=>zo(x)-zo(y)||y[2].localeCompare(x[2])||String(x[1]).localeCompare(y[1],'ko',{numeric:true})||(+x[3]||0)-(+y[3]||0));
  const blk=(k,t,fn)=>{if(!e[k].length)return'';txt.push(`\n■ ${t} ${e[k].length}건${k=='o'?` (${cntBy(k)} 기준)`:''}`);return`<div><h4>${t} <span class="nu">${e[k].length}건</span>${(t=>t?`<small>${t}</small>`:'')(subT(k,e[k],day.slice(0,7)))}</h4><ul class="dl">${srt(e[k]).map(r=>fn(r,k)).join('')}</ul>${k=='y'?`<p class="note">※ ${PNOTE}</p>`:''}</div>`};
  const xb=()=>{if(!e.x.length)return'';txt.push(`\n■ 해제된 매매 ${e.x.length}건 (건수에서 뺌)`);return`<div><h4 class="xh">해제된 매매 ${e.x.length}건 <small>건수에서 뺐습니다</small></h4><ul class="dl">${srt(e.x).map(r=>row(r,'x')).join('')}</ul></div>`};
  const h=blk('o','매매',row)+xb()+blk('p','토지거래허가',prow)+blk('y','매매약정',yrow)+blk('c','매매해제',row)+(e.y.length&&txt.push('\n※ '+PNOTE)?'':'');
- $('#dayBox').innerHTML=`${lt?`<div class="dh"><h3>오늘 ${td0.getUTCMonth()+1}월 ${td0.getUTCDate()}일 (${WD[td0.getUTCDay()]})</h3><span>0건</span></div><p class="tdn">오늘 날짜의 ${BR.k?KIND[BR.k][0]+' ':''}기록은 아직 없습니다.<br>가장 최근 기록을 보여 드립니다.</p>`:''}<div class="dh"><h3>${title}</h3><span>${cnt?KO.filter(k=>e[k].length).map(k=>SHORT[k]+' '+e[k].length).join(' · ')+(e.x.length?' · 해제된 매매 '+e.x.length:''):e.x.length?'해제된 매매 '+e.x.length:'0건'}</span></div>${h?`<div class="ds" tabindex="0" aria-label="그날의 기록 목록">${h}</div>${ADMIN?'<button type="button" id="cp" class="main">오늘의 압구정 글 복사</button>':''}<p class="note last">금액 아래 숫자는 ${bsN()}의 직전 매매와 비교한 차이(억)입니다. 약정은 그 전의 약정과 실거래신고 중 더 최근 것과 비교합니다. 해제 후 다시 신고된 거래는 등락을 표시하지 않고 비교 대상에서도 뺐습니다. 층과 향 차이는 반영하지 않습니다.</p>`:`<p class="note">${BR.k?'이날은 '+KIND[BR.k][0]+' 기록이 없습니다.':'이날은 기록된 내용이 없습니다.'}</p>`}`;
+ $('#dayBox').innerHTML=`${lt?`<div class="dh"><h3>오늘 ${td0.getUTCMonth()+1}월 ${td0.getUTCDate()}일 (${WD[td0.getUTCDay()]})</h3><span>0건</span></div><p class="tdn">오늘 날짜의 ${BR.k?KIND[BR.k][0]+' ':''}기록은 아직 없습니다.<br>가장 최근 기록을 보여 드립니다.</p>`:''}<div class="dh"><h3>${title}</h3><span>${cnt?KO.filter(k=>e[k].length).map(k=>SHORT[k]+' '+e[k].length).join(' · ')+(e.x.length?' · 해제된 매매 '+e.x.length:''):e.x.length?'해제된 매매 '+e.x.length:'0건'}</span></div>${h?`<div class="ds" tabindex="0" aria-label="그날의 기록 목록">${h}</div>${ADMIN?adBox('내역 글 복사'):''}<p class="note last">금액 아래 숫자는 ${bsN()}의 직전 매매와 비교한 차이(억)입니다. 약정은 그 전의 약정과 실거래신고 중 더 최근 것과 비교합니다. 해제 후 다시 신고된 거래는 등락을 표시하지 않고 비교 대상에서도 뺐습니다. 층과 향 차이는 반영하지 않습니다.</p>`:`<p class="note">${BR.k?'이날은 '+KIND[BR.k][0]+' 기록이 없습니다.':'이날은 기록된 내용이 없습니다.'}</p>`}`;
+ if(h&&ADMIN)adBind(`오늘의압구정_${day}`);
  if(h&&ADMIN)$('#cp').onclick=ev=>copyText(`[오늘의 압구정] ${day.slice(0,4)}년 ${title}${BR.z=='all'?'':' · '+BR.z+'구역'}\n${txt.join('\n')}\n\n${FOOT}`,ev.target)}
 // 고른 종류의 그달 기록 전체 : 최근 날짜부터, 같은 날은 구역·단지·평형 순
 function monthBox(E){
@@ -170,17 +172,54 @@ function monthBox(E){
    if(k=='y'){const q=r[6]!=null?pledgeBase(r):null;if(q){v=q.v;b=[`${q.b.nm} ${f2(q.b.amt)}`,q.b.w]}}
    else if(xx||k=='c')memo=r[15]?won2(r[15]):'';
    else if(k=='o'){if(reReport(r)){tag='재신고';memo=won2(r[15])}else{const p=prevDeal(r);if(p.b){v=+(r[6]-p.b[6]).toFixed(2);b=[`${p.b[1]} ${f2(p.b[6])}`,bsW(p.b,r[2])]}if(p.high)tag='<span class="up">신고가</span>'}}
-   s=[fl,k!='y'&&r[13]=='직거래'?'직거래':'',k=='y'&&r[7]&&r[7]!='약정중'?esc(r[7]):''].filter(Boolean).join(' · ');s2=memo;
+   s=[fl,k!='y'&&r[13]=='직거래'?'직거래':'',k=='y'&&r[7]&&!/^약정(중)?$/.test(r[7])?esc(r[7]):''].filter(Boolean).join(' · ');s2=memo;
    amt=`<b>${f2(r[6])}억</b>`;mv=(tag&&v==null?`<small>${tag}</small>`:'')+(v!=null?`<small>${tag?tag+' ':''}${mvT(v)}</small>`:'')+(b?`<small>직전 ${b[0]}</small><small>${b[1]}</small>`:'');
    T.push(`- ${md(d)} ${nm} ${fl?fl+' ':''}${f2(r[6])}억${v?` (직전 대비 ${v>0?'+':'−'}${f2(Math.abs(v))}억)`:''}${/신고가/.test(tag)?' [신고가]':tag?' [재신고]':''}${dd?' · '+flow(r,0):''}`)}
   return`<li class="${first?'f':''}"><span class="d">${first?`${md(d)}<small>${wd}</small>`:''}</span><div><b>${nm}</b>${s?`<small>${s}</small>`:''}${dd?`<small>${flow(r)}</small>`:k=='o'&&oth(r)?`<small>${oth(r).replace(/ (\S+)$/,' <span class="nb">$1</span>')}</small>`:''}${s2?`<small>${s2}</small>`:''}</div><div class="amt${dd?' dead':''}">${amt}${mv}${xx?'<small>해제됨</small>':''}</div></li>`};
  const SN=subN(k,L.map(x=>x.r),BR.m);if(!SN.some(x=>x[0]==BR.s)&&!(BR.s=='x'&&X.length))BR.s='';
  const grp=BR.s=='x'?'':(SN.length?SN.filter(x=>!BR.s||x[0]==BR.s):[['','',0]]).map(([c,t,n])=>{pd='';if(c)T.push(`${T.length?'\n':''}■ ${t} ${n}건`);return(c?`<h4>${t} ${n}건</h4>`:'')+`<ul class="dl">${L.filter(x=>!c||subOf(k,x.r)==c).map(li).join('')}</ul>`}).join(''),xg=()=>{pd='';T.push(`${T.length?'\n':''}■ 해제된 매매 ${X.length}건 (건수에서 뺌)`);return`<h4 class="xh">해제된 매매 ${X.length}건 <small>건수에서 뺐습니다</small></h4><ul class="dl">${X.map(li).join('')}</ul>`},h=(L.length?grp:'')+(X.length&&(!BR.s||BR.s=='x')?xg():''),
   chip=SN.length>1||X.length?`<div class="sbs" role="group" aria-label="구분 고르기">${[['','전체',L.length],...(SN.length>1?SN:[]),...(X.length?[['x','해제된 매매',X.length]]:[])].map(([c,t,n])=>`<button type="button" data-s="${c}" class="${BR.s==c?'on':''}" aria-pressed="${BR.s==c}">${t} <b>${n}</b></button>`).join('')}</div>`:'';
- $('#dayBox').innerHTML=`<div class="dh"><h3>${mm}월 ${KIND[k][0]}</h3><span>${L.length}건 · ${cntBy(k)} 기준</span></div>${chip}${h?`<div class="ds mo" tabindex="0" aria-label="${mm}월 ${KIND[k][0]} 전체 목록">${h}</div>`:`<p class="note">${mm}월 ${KIND[k][0]} 기록이 없습니다.</p>`}${h&&k!='c'&&!(k=='o'&&byOp())?`<button type="button" class="mall" id="mtb">매매검색에서 표로 보기</button>`:''}${h&&ADMIN?'<button type="button" id="cp" class="main">이달 목록 글 복사</button>':''}${h&&k!='p'?`<p class="note last">${k=='y'?PNOTE:k=='c'?'해제된 거래는 시세 비교에서 뺐습니다.':`▲▼는 ${bsN()}의 직전 매매와 비교한 차이(억)입니다. 해제 후 다시 신고된 거래는 비교하지 않습니다.`}</p>`:''}`;
+ $('#dayBox').innerHTML=`<div class="dh"><h3>${mm}월 ${KIND[k][0]}</h3><span>${L.length}건 · ${cntBy(k)} 기준</span></div>${chip}${h?`<div class="ds mo" tabindex="0" aria-label="${mm}월 ${KIND[k][0]} 전체 목록">${h}</div>`:`<p class="note">${mm}월 ${KIND[k][0]} 기록이 없습니다.</p>`}${h&&k!='c'&&!(k=='o'&&byOp())?`<button type="button" class="mall" id="mtb">매매검색에서 표로 보기</button>`:''}${h&&ADMIN?adBox('목록 글 복사'):''}${h&&k!='p'?`<p class="note last">${k=='y'?PNOTE:k=='c'?'해제된 거래는 시세 비교에서 뺐습니다.':`▲▼는 ${bsN()}의 직전 매매와 비교한 차이(억)입니다. 해제 후 다시 신고된 거래는 비교하지 않습니다.`}</p>`:''}`;
  if($('.sbs'))$('.sbs').onclick=e=>{const b=e.target.closest('[data-s]');if(b){BR.s=b.dataset.s;monthBox(E);const q=document.querySelector(`.sbs [data-s="${BR.s}"]`);if(q)q.focus({preventScroll:true})}};
  if($('#mtb'))$('#mtb').onclick=()=>dealOpen({z:BR.z,t:{o:'d',p:'p',y:'y'}[k],m:'m'+BR.m});
+ if(h&&ADMIN)adBind(`압구정_${KIND[k][0]}_${BR.m}`);
  if(h&&ADMIN)$('#cp').onclick=ev=>copyText(`[압구정 ${KIND[k][0]}] ${BR.m.slice(0,4)}년 ${mm}월 ${BR.s=='x'?X.length:BR.s?SN.find(x=>x[0]==BR.s)[2]:L.length}건 (${cntBy(k)} 기준)${BR.z=='all'?'':' · '+BR.z+'구역'}\n${T.join('\n')}${k=='y'?'\n\n※ '+PNOTE:''}\n\n${FOOT}`,ev.target)}
+/* ───── 관리자 전용 : 오늘의 압구정 화면을 이미지로 ───── */
+// 화면에 보이는 그대로(글자, 색, 줄, 칸)를 읽어 큰 그림으로 다시 그린다. 확대한 것이 아니라 새로 그려서 글자가 또렷하다
+async function shotBrief(){
+ const src=$('#brief');await document.fonts.ready;
+ const c=src.cloneNode(true);c.classList.add('shot');c.setAttribute('aria-hidden','true');c.style.cssText=`position:absolute;left:0;top:0;width:${src.offsetWidth}px;z-index:-1;pointer-events:none;visibility:visible`;
+ src.parentNode.append(c);
+ try{
+  c.querySelectorAll('.adb,.mall,#cp').forEach(e=>e.remove());
+  // CSS로 붙인 글자(:before)는 진짜 글자로 바꾼다
+  c.querySelectorAll('*').forEach(e=>{const t=getComputedStyle(e,'::before').content;if(t&&!/^(none|normal|"")$/.test(t)){e.prepend(document.createTextNode(t.slice(1,-1)));e.classList.add('nob')}});
+  const A=c.querySelector('.cl').getBoundingClientRect(),B=c.querySelector('#dayBox').getBoundingClientRect(),pad=innerWidth<700?16:32,strip=innerWidth<700?86:64,
+   x0=Math.min(A.left,B.left)-pad,y0=Math.min(A.top,B.top)-pad,w=Math.max(A.right,B.right)+pad-x0,hh=Math.max(A.bottom,B.bottom)+pad-y0,h=hh+strip,
+   lim=/iP(hone|ad|od)/.test(navigator.userAgent)?16e6:2e8,s=Math.min(3,Math.sqrt(lim/(w*h)),16000/h),cv=document.createElement('canvas'),g=cv.getContext('2d');
+  cv.width=Math.round(w*s);cv.height=Math.round(h*s);g.scale(s,s);g.fillStyle=getComputedStyle(c).backgroundColor;g.fillRect(0,0,w,h);g.textBaseline='alphabetic';
+  const clear=v=>v=='transparent'||/(,|\/)\s*0\)$/.test(v),rg=document.createRange();
+  const text=(n,cs,cut)=>{const p=n.data;if(!p.trim())return;g.font=`${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;g.fillStyle=cs.color;
+   const m=g.measureText('가'),up=m.fontBoundingBoxAscent,dn=m.fontBoundingBoxDescent,L=[];let i=0;
+   for(const ch of p){rg.setStart(n,i);i+=ch.length;rg.setEnd(n,i);if(!ch.trim())continue;const r=rg.getClientRects()[0];if(!r||!r.width)continue;const y=r.top-y0+(r.height-up-dn)/2+up;g.fillText(ch,r.left-x0,y);const q=L[L.length-1];if(q&&Math.abs(q.y-y)<2)q.b=r.right-x0;else L.push({a:r.left-x0,b:r.right-x0,y})}
+   if(cut){const z=parseFloat(cs.fontSize);L.forEach(q=>g.fillRect(q.a,q.y-z*.34,q.b-q.a,Math.max(1,z/15)))}};
+  const walk=(e,cut)=>{const cs=getComputedStyle(e);if(cs.display=='none'||cs.visibility=='hidden')return;const r=e.getBoundingClientRect(),x=r.left-x0,y=r.top-y0;
+   if(cs.display!='inline'||r.width){if(!clear(cs.backgroundColor)&&e!==c){g.fillStyle=cs.backgroundColor;g.fillRect(x,y,r.width,r.height)}
+    [['Top',x,y,r.width,0],['Bottom',x,y+r.height,r.width,0],['Left',x,y,0,r.height],['Right',x+r.width,y,0,r.height]].forEach(([k,a,b,W,H])=>{const t=parseFloat(cs[`border${k}Width`]);if(!t||/none|hidden/.test(cs[`border${k}Style`])||clear(cs[`border${k}Color`]))return;g.strokeStyle=cs[`border${k}Color`];g.lineWidth=t;g.setLineDash(cs[`border${k}Style`]=='dashed'?[3*t,3*t]:[]);const o=t/2,dx=k=='Left'?o:k=='Right'?-o:0,dy=k=='Top'?o:k=='Bottom'?-o:0;g.beginPath();g.moveTo(a+dx,b+dy);g.lineTo(a+W+dx,b+H+dy);g.stroke()});g.setLineDash([])}
+   const own=cs.textDecorationLine.includes('line-through'),k=own||(cut&&!/inline-|flex|grid/.test(cs.display));
+   e.childNodes.forEach(n=>n.nodeType==3?text(n,cs,k):n.nodeType==1&&walk(n,k))};
+  walk(c,false);
+  // 맨 아래 사무소 표시
+  const V=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim(),ph=innerWidth<700,sans=getComputedStyle(document.body).fontFamily,serif=getComputedStyle(c.querySelector('h2')).fontFamily;
+  g.fillStyle='#C7DAD9';g.fillRect(0,hh,w,strip);g.fillStyle='#17211F';
+  if(ph){g.font=`800 16px ${serif}`;g.fillText('압구정 인사이드 공인중개사 사무소',pad,hh+32);g.font=`500 13px ${sans}`;g.fillText('대표 오정훈 · 010 2132 0815',pad,hh+52);g.fillText('apgujeong-inside.github.io',pad,hh+71)}
+  else{g.font=`800 19px ${serif}`;const t='압구정 인사이드 공인중개사 사무소';g.fillText(t,pad,hh+39);const a=g.measureText(t).width;g.font=`500 15px ${sans}`;g.fillText('대표 오정훈   010 2132 0815',pad+a+20,hh+38);const u='apgujeong-inside.github.io';g.fillText(u,w-pad-g.measureText(u).width,hh+38)}
+  return await new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(Error('blob')),'image/png'));
+ }finally{c.remove()}}
+const adBox=t=>`<div class="adb"><small>관리자에게만 보입니다</small><div><button type="button" id="sv">이미지 저장</button><button type="button" id="si">이미지 복사</button><button type="button" id="cp">${t}</button></div></div>`;
+function adBind(name){const say=(b,t)=>{const o=b.dataset.t||(b.dataset.t=b.textContent);b.textContent=t;clearTimeout(b._t);if(t!='만드는 중…')b._t=setTimeout(()=>b.textContent=o,1800)},save=bl=>{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=name+'.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1e4)};
+ $('#sv').onclick=async e=>{const b=e.currentTarget;say(b,'만드는 중…');try{save(await shotBrief());say(b,'저장했습니다')}catch(x){console.error(x);say(b,'만들지 못했습니다')}};
+ $('#si').onclick=async e=>{const b=e.currentTarget;say(b,'만드는 중…');const p=shotBrief();try{await navigator.clipboard.write([new ClipboardItem({'image/png':p})]);say(b,'복사했습니다')}catch(x){try{save(await p);say(b,'복사 대신 저장했습니다')}catch(y){console.error(y);say(b,'만들지 못했습니다')}}}}
 function copyText(t,b){const ok=()=>{const o=b.textContent;b.textContent='복사했습니다';setTimeout(()=>b.textContent=o,1500)},alt=()=>{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove();ok()};
  navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t).then(ok,alt):alt()}
 
