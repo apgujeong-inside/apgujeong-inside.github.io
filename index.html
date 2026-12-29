@@ -432,7 +432,7 @@ div.calb{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:18px
 <main id="m"><p>데이터를 불러오는 중…</p></main>
 <div class="wrap"><aside class="disc" id="disc"></aside><div class="util"><button id="mode" type="button">밝게 / 어둡게</button><span id="adm" hidden>관리자용</span></div></div>
 <footer><div class="wrap ft"><div class="nm"><small>APGUJEONG INSIDE</small><strong>압구정 <em>인사이드</em><br>공인중개사사무소</strong><p><i></i>대표 오정훈</p></div><div class="ct"><a class="n" href="tel:01021320815">010-2132-0815</a><span>서울 강남구 도산대로34길 36</span><span class="r">등록번호 11680-2026-00312</span><a href="https://blog.naver.com/apgujeong_sinsa" target="_blank" rel="noopener">네이버 블로그 바로가기</a></div></div></footer>
-<script src="insight.js?v=22"></script><script src="kakao.js?v=51"></script><script src="views.js?v=620"></script><script src="deal.js?v=620"></script><script src="plan.js?v=620"></script>
+<script src="insight.js?v=22"></script><script src="kakao.js?v=51"></script><script src="views.js?v=630"></script><script src="deal.js?v=630"></script><script src="plan.js?v=630"></script>
 <script>
 let D,tab='1';const $=s=>document.querySelector(s),Z='123456'.split('');
 const f=(n,p=2)=>n==null||!isFinite(n)?'-':(+n).toLocaleString('ko-KR',{maximumFractionDigits:p});
@@ -549,7 +549,7 @@ function compare(){
   '<p class="note">"평형 없음"은 그 구역에 해당 평형대 세대가 없다는 뜻입니다. 괄호는 거래 건수, 해제 거래는 제외합니다. 노란 막대는 비교값이 가장 낮은 구역입니다. 최근 두 달은 신고가 덜 끝나 건수가 적을 수 있습니다. 건수가 적으면 평균이 크게 흔들리고, 동·층·분담금 차이는 반영되지 않습니다.</p>'};
  $('#band').onchange=$('#met').onchange=run;$('#cpm').onclick=e=>{const m=e.target.dataset.m;if(m){CPM=m;run()}};run();fitRun();
 }
-const tabs=[['b','오늘의 압구정'],['sise','시세·매매'],['budget','내 예산'],['z','구역 비교'],['cond','매수 조건']];
+const tabs=[['b','오늘의 압구정'],['sise','시세·매매'],['budget','내 예산'],['z','구역 정보'],['cond','매수 조건']];
 let PRE=null; // PRE: 검색에서 넘어온 단지·평형
 const KEYS=['b','sise','z','deal','deal-zone','deal-info','vol',...Z,'i','c','tax','check','budget','cond'],SEC=['brief','index','news'],
  fromHash=()=>{const[k,q]=decodeURIComponent(location.hash.slice(1)).split('?');if(k=='deal'&&q)dealParse(q);if(k=='sise'&&q)siseParse(q);return k=='zones'?'z':KEYS.includes(k)||SEC.includes(k)||isPlan(k)?k:!k&&isPlan(SHELL())?SHELL():'b'};
