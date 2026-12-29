@@ -55,8 +55,8 @@ const SUBK={o:[['n','신규신고'],['r','해제 후 재신고']],p:[['ok','허�
  RE0=()=>D._re0||(D._re0=D.deals.filter(r=>r[8]!=2&&reReport(r)).reduce((m,r)=>r[2]<m?r[2]:m,'9999-12').slice(0,7)),
  subN=(k,a,m)=>!SUBK[k]||(k=='o'&&m<RE0())?[]:SUBK[k].map(([c,t])=>[c,t,a.filter(r=>subOf(k,r)==c).length]).filter(x=>x[2]),
  subT=(k,a,m)=>subN(k,a,m).map(x=>x[1].replace('해제 후 ','')+' '+x[2]).join(' · ');
-function events(z){const E={},add=(dt,k,r)=>{if(!/^\d{4}-\d\d-\d\d/.test(dt||''))return;const o=E[dt]=E[dt]||{o:[],p:[],c:[],y:[],q:[]};o[k].push(r)},ok=r=>z=='all'||r[0]==z;
- D.deals.filter(ok).forEach(d=>{if(d[8]==2)add(d[14],'c',d);else{add(d[2],'o',d);add(/^\d{4}-/.test(d[12]||'')?d[12]:d[2],'q',d)}}); // o : 계약일(카드 건수), q : 국토부 공개일(달력 칸, 공개일이 없으면 계약일), 매매해제는 해제일
+function events(z){const E={},add=(dt,k,r)=>{if(!/^\d{4}-\d\d-\d\d/.test(dt||''))return;const o=E[dt]=E[dt]||{o:[],p:[],c:[],y:[]};o[k].push(r)},ok=r=>z=='all'||r[0]==z;
+ D.deals.filter(ok).forEach(d=>{if(d[8]==2)add(d[14],'c',d);else add(d[2],'o',d)}); // 실거래신고는 계약일, 매매해제는 해제일
  D.permits.filter(ok).forEach(p=>add(p[2],'p',p));D.pledges.filter(ok).forEach(p=>add(p[2],'y',p));return E}
 // 원계약이 해제되고 다시 신고된 거래는 새 가격이 아니므로 비교 대상에서 뺀다
 const reReport=o=>/해제 후.*재신고/.test(o[15]||'');
@@ -108,26 +108,24 @@ function finder(){const q=$('#q'),h=$('#hits');let r=[];const show=()=>{const x=
  q.oninput=q.onfocus=show;$('#qf').onsubmit=e=>{e.preventDefault();show();if(r[0])pick(r[0]);else if(q.value.trim()){dSearch(q.value);go('deal')}};h.onclick=e=>{const b=e.target.closest('[data-i]');if(b)pick(r[b.dataset.i])};q.onkeydown=e=>{if(e.key=='Escape')h.hidden=true;if(e.key=='ArrowDown'&&!h.hidden){const b=h.querySelector('button');if(b){e.preventDefault();b.focus()}}}}
 document.addEventListener('pointerdown',e=>{const h=document.querySelector('#hits');if(h&&!(e.target.closest&&e.target.closest('.find')))h.hidden=true});
 /* 달력 */
-const SHORT={o:'신고',p:'토허',y:'약정',c:'해제'},KO=['o','p','y','c'];
-// 달력 칸과 날짜별 목록 : 실거래신고를 공개일로 본다
-const openEv=E=>Object.fromEntries(Object.entries(E).map(([d,e])=>[d,{...e,o:e.q}]).filter(([,e])=>KO.some(k=>e[k].length)));
+const SHORT={o:'매매',p:'토허',y:'약정',c:'해제'},KO=['o','p','y','c'];
 const CNTBY={o:'계약일',p:'허가일',y:'약정일',c:'해제일'};
 function calendar(foc){
- const E=events(BR.z),C=openEv(E);const now=TODAY();if(!BR.m){BR.d=now;BR.m=now.slice(0,7)}
+ const E=events(BR.z);const now=TODAY();if(!BR.m){BR.d=now;BR.m=now.slice(0,7)}
  const y=+BR.m.slice(0,4),m=+BR.m.slice(5),first=new Date(Date.UTC(y,m-1,1)).getUTCDay(),last=new Date(Date.UTC(y,m,0)).getUTCDate(),pm=IN.addM(BR.m,-1),ks=BR.k?[BR.k]:KO,sum=(ym,k)=>Object.keys(E).filter(d=>d.startsWith(ym)).reduce((s,d)=>s+E[d][k].length,0);
  const sub=k=>`<span class="bs">${CNTBY[k]} 기준</span>${k=='y'&&pm<OPEN0?'':`<span class="pv">전월 ${sum(pm,k)}건</span>`}${(t=>t?`<span class="sbl">${t}</span>`:'')(subT(k,Object.keys(E).filter(d=>d.startsWith(BR.m)).flatMap(d=>E[d][k]),BR.m))}`;
  let cells='<span class="day off"></span>'.repeat(first);
- for(let d=1;d<=last;d++){const dt=`${BR.m}-${String(d).padStart(2,'0')}`,e=C[dt],g=e?ks.filter(k=>e[k].length):[],n=g.reduce((s,k)=>s+e[k].length,0);
+ for(let d=1;d<=last;d++){const dt=`${BR.m}-${String(d).padStart(2,'0')}`,e=E[dt],g=e?ks.filter(k=>e[k].length):[],n=g.reduce((s,k)=>s+e[k].length,0);
   cells+=`<button type="button" class="day h${!n?0:n<3?1:n<9?2:3}${dt==BR.d&&!BR.all?' sel':''}${dt==now?' now':''}" data-d="${dt}" aria-pressed="${dt==BR.d&&!BR.all}" aria-label="${m}월 ${d}일${dt==now?' 오늘':''} ${n}건"><b>${d}</b>${dt==now?'<em>오늘</em>':''}${g.map(k=>`<i class="many">${SHORT[k]} ${e[k].length}</i>`).join('')}${n?`<i class="few">${n}건</i>`:''}</button>`}
  const ms=Z.filter(z=>BR.z=='all'||z==BR.z).flatMap(z=>((D.stages.zones[z]||{}).schedule||[]).filter(r=>r[1].startsWith(BR.m.replace('-','.'))).map(r=>`${z}구역 ${r[2]} (${r[1]} 예정)`));
  $('#brief').innerHTML=`<div class="wrap"><div class="cl"><div class="bt"><h2>오늘의 압구정</h2><span class="calnav"><button type="button" data-n="-1" aria-label="이전 달">‹</button>${y}년 ${m}월<button type="button" data-n="1" aria-label="다음 달">›</button></span></div>
  ${zoneBar('bz',BR.z,'전체')}<div class="kd">${KO.map(k=>`<button type="button" data-k="${k}" class="${BR.k==k?'on':''}" aria-pressed="${BR.k==k}"><span>${KIND[k][0]}</span><b>${sum(BR.m,k)}건</b><small>${sub(k)}</small></button>`).join('')}</div>
- <div class="cal">${[...WD].map(w=>`<span class="wd">${w}</span>`).join('')}${cells}</div>
+ <p class="calb"><b>계약일 기준</b>매매는 계약한 날에 표시합니다</p><div class="cal">${[...WD].map(w=>`<span class="wd">${w}</span>`).join('')}${cells}</div>
  <div class="ti" style="margin:12px 0 0"><span>위 네 칸을 누르면 그달 기록이 모두, 날짜를 누르면 그날 기록이 나옵니다</span><div class="lgd">적음<i style="background:var(--l1)"></i><i style="background:var(--l2)"></i><i style="background:var(--l3)"></i>많음</div></div>
- ${ms.length?`<p class="note"><b>이달 재건축 일정</b><br>${ms.join('<br>')}</p>`:''}<p class="note">달력의 실거래신고는 국토부에 공개된 날에 표시합니다. 위 카드의 건수는 계약한 날로 세므로 달력과 다를 수 있습니다. 공개일은 2026년 12월부터 기록해, 그 전 기록은 계약일에 표시합니다.</p></div><div id="dayBox"></div></div>`;
+ ${ms.length?`<p class="note"><b>이달 재건축 일정</b><br>${ms.join('<br>')}</p>`:''}<p class="note">달력의 매매는 실거래신고입니다. 계약 후 30일 안에 신고하므로 최근 달의 건수는 앞으로 더 늘어날 수 있습니다.</p></div><div id="dayBox"></div></div>`;
  $('#bz').onclick=e=>{const z=e.target.dataset.z;if(z){BR.z=z;calendar(`#bz [data-z="${z}"]`)}};
  $('.kd').onclick=e=>{const b=e.target.closest('[data-k]');if(b){const k=b.dataset.k,off=BR.k==k&&BR.all;BR.k=off?'':k;BR.all=!off;BR.s='';calendar(`.kd [data-k="${b.dataset.k}"]`)}};
- $('.calnav').onclick=e=>{const n=+e.target.dataset.n;if(n){BR.s='';BR.m=IN.addM(BR.m,n);const ds=Object.keys(C).filter(d=>d.startsWith(BR.m)).sort();BR.d=BR.m==now.slice(0,7)?now:ds[ds.length-1]||BR.m+'-01';calendar(`.calnav [data-n="${n}"]`)}};
+ $('.calnav').onclick=e=>{const n=+e.target.dataset.n;if(n){BR.s='';BR.m=IN.addM(BR.m,n);const ds=Object.keys(E).filter(d=>d.startsWith(BR.m)).sort();BR.d=BR.m==now.slice(0,7)?now:ds[ds.length-1]||BR.m+'-01';calendar(`.calnav [data-n="${n}"]`)}};
  $('.cal').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;BR.d=b.dataset.d;const sc=()=>{if($('#dayBox').getBoundingClientRect().top>innerHeight-260)$('#dayBox').scrollIntoView({behavior:'smooth',block:'start'})};if(BR.k){BR.k='';BR.all=false;calendar(`.cal [data-d="${BR.d}"]`);sc();return}document.querySelectorAll('.day.sel').forEach(x=>{x.classList.remove('sel');x.setAttribute('aria-pressed',false)});b.classList.add('sel');b.setAttribute('aria-pressed',true);dayBox(E);if($('#dayBox').getBoundingClientRect().top>innerHeight-260)$('#dayBox').scrollIntoView({behavior:'smooth',block:'start'})};
  if(foc&&foc.startsWith('.kd')&&BR.all&&innerWidth<900&&$('#dayBox').getBoundingClientRect().top>innerHeight-160)setTimeout(()=>$('#dayBox').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'}),0);
  if(foc&&$(foc))$(foc).focus({preventScroll:true});dayBox(E)}
@@ -137,7 +135,6 @@ document.addEventListener('click',e=>{const t=e.target;if(!BR.k||!t.closest||!$(
 document.querySelector('#m').addEventListener('click',()=>{}); // 아이폰은 이 줄이 있어야 빈 곳을 눌러도 알아챈다
 function dayBox(E){
  if(BR.all&&BR.k)return monthBox(E);
- E=openEv(E);
  // 오늘 올라온 기록이 아직 없으면 그 사실을 알리고 가장 최근 기록을 이어서 보여 준다
  const td=TODAY(),cn=d=>(BR.k?[BR.k]:KO).reduce((s,k)=>s+((E[d]||{})[k]||[]).length,0),lt=BR.d==td&&!cn(td)?Object.keys(E).filter(d=>d<td&&cn(d)).sort().pop():null,day=lt||BR.d,td0=new Date(td+'T00:00:00Z');
  const e0=E[day]||{o:[],p:[],c:[],y:[]},e=BR.k?{o:[],p:[],c:[],y:[],[BR.k]:e0[BR.k]}:e0,cnt=KO.reduce((s,k)=>s+e[k].length,0),dt=new Date(day+'T00:00:00Z'),title=`${dt.getUTCMonth()+1}월 ${dt.getUTCDate()}일 (${WD[dt.getUTCDay()]})`,txt=[];
@@ -150,8 +147,7 @@ function dayBox(E){
   return`<li><div><b>${nm}</b><small>${fl?fl+' · ':''}약정일 ${p[2]}${esc(st)}</small>${memo?`<small>${esc(memo)}</small>`:''}</div><div class="amt"><b>${f2(p[6])}억</b>${v!=null?`<small>${mvT(v)}</small><small>직전 ${q.b.nm} ${f2(q.b.amt)}</small><small>${q.b.d} ${q.b.k}</small>`:''}</div></li>`};
  // 구역 순(1→6, 기타), 같은 구역은 최근 날짜 순, 같은 날은 단지·평형 순
  const zo=r=>'123456'.includes(r[0])?+r[0]:9,srt=a=>[...a].sort((x,y)=>zo(x)-zo(y)||y[2].localeCompare(x[2])||String(x[1]).localeCompare(y[1],'ko',{numeric:true})||(+x[3]||0)-(+y[3]||0));
- const opd=e.o.some(d=>d[12]==day);
- const blk=(k,t,fn)=>{if(!e[k].length)return'';txt.push(`\n■ ${t} ${e[k].length}건${k=='o'&&opd?' (공개일 기준)':''}`);return`<div><h4>${KIND[k][0]} <span class="nu">${e[k].length}건</span>${(t=>t?`<small>${t}</small>`:'')([k=='o'&&opd?'이날 공개':'',subT(k,e[k],day.slice(0,7))].filter(Boolean).join(' · '))}</h4><ul class="dl">${srt(e[k]).map(r=>fn(r,k)).join('')}</ul>${k=='y'?`<p class="note">※ ${PNOTE}</p>`:''}</div>`};
+ const blk=(k,t,fn)=>{if(!e[k].length)return'';txt.push(`\n■ ${t} ${e[k].length}건`);return`<div><h4>${KIND[k][0]} <span class="nu">${e[k].length}건</span>${(t=>t?`<small>${t}</small>`:'')(subT(k,e[k],day.slice(0,7)))}</h4><ul class="dl">${srt(e[k]).map(r=>fn(r,k)).join('')}</ul>${k=='y'?`<p class="note">※ ${PNOTE}</p>`:''}</div>`};
  const h=blk('o','실거래신고',row)+blk('p','토지거래허가',prow)+blk('y','매매약정',yrow)+blk('c','매매해제',row)+(e.y.length&&txt.push('\n※ '+PNOTE)?'':'');
  $('#dayBox').innerHTML=`${lt?`<div class="dh"><h3>오늘 ${td0.getUTCMonth()+1}월 ${td0.getUTCDate()}일 (${WD[td0.getUTCDay()]})</h3><span>0건</span></div><p class="tdn">오늘 날짜의 ${BR.k?KIND[BR.k][0]+' ':''}기록은 아직 없습니다.<br>가장 최근 기록을 보여 드립니다.</p>`:''}<div class="dh"><h3>${title}</h3><span>${cnt?KO.filter(k=>e[k].length).map(k=>SHORT[k]+' '+e[k].length).join(' · '):'0건'}</span></div>${h?`<div class="ds" tabindex="0" aria-label="그날의 기록 목록">${h}</div>${ADMIN?'<button type="button" id="cp" class="main">오늘의 압구정 글 복사</button>':''}<p class="note last">금액 아래 숫자는 ${bsN()}의 직전 매매와 비교한 차이(억)입니다. 약정은 그 전의 약정과 실거래신고 중 더 최근 것과 비교합니다. 해제 후 다시 신고된 거래는 등락을 표시하지 않고 비교 대상에서도 뺐습니다. 층과 향 차이는 반영하지 않습니다.</p>`:`<p class="note">${BR.k?'이날은 '+KIND[BR.k][0]+' 기록이 없습니다.':'이날은 기록된 내용이 없습니다.'}</p>`}`;
  if(h&&ADMIN)$('#cp').onclick=ev=>copyText(`[오늘의 압구정] ${day.slice(0,4)}년 ${title}${BR.z=='all'?'':' · '+BR.z+'구역'}\n${txt.join('\n')}\n\n${FOOT}`,ev.target)}
