@@ -432,7 +432,7 @@ div.calb{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:18px
 <main id="m"><p>데이터를 불러오는 중…</p></main>
 <div class="wrap"><aside class="disc" id="disc"></aside><div class="util"><button id="mode" type="button">밝게 / 어둡게</button><span id="adm" hidden>관리자용</span></div></div>
 <footer><div class="wrap ft"><div class="nm"><small>APGUJEONG INSIDE</small><strong>압구정 <em>인사이드</em><br>공인중개사사무소</strong><p><i></i>대표 오정훈</p></div><div class="ct"><a class="n" href="tel:01021320815">010-2132-0815</a><span>서울 강남구 도산대로34길 36</span><span class="r">등록번호 11680-2026-00312</span><a href="https://blog.naver.com/apgujeong_sinsa" target="_blank" rel="noopener">네이버 블로그 바로가기</a></div></div></footer>
-<script src="insight.js?v=22"></script><script src="kakao.js?v=51"></script><script src="views.js?v=630"></script><script src="deal.js?v=630"></script><script src="plan.js?v=630"></script>
+<script src="insight.js?v=22"></script><script src="kakao.js?v=51"></script><script src="views.js?v=650"></script><script src="deal.js?v=650"></script><script src="plan.js?v=650"></script>
 <script>
 let D,tab='1';const $=s=>document.querySelector(s),Z='123456'.split('');
 const f=(n,p=2)=>n==null||!isFinite(n)?'-':(+n).toLocaleString('ko-KR',{maximumFractionDigits:p});
@@ -535,7 +535,7 @@ function calcRun(z){const c=D.calc['z'+z],v=i=>parseFloat($(i).value);
 }
 let CPM='12'; // 구역별 거래 가격 비교 기간(개월)
 function compare(){
- $('#m').innerHTML=pageHead('구역별 조건 비교','어느 구역을 살지 고민될 때, 여섯 구역을 같은 기준으로 견줘 봅니다')+fitHTML()+sec('구역별 거래 가격 비교',`<div class="row"><label>평형대<select id="band">${opt([[0,'전체'],[20,'20평대'],[30,'30평대'],[40,'40평대'],[50,'50평대'],[60,'60평 이상']],0)}</select></label><label>기준<select id="met">${opt([['p','평균 매매가(억)'],['j','대지지분 평당가(억)'],['m','공시가 배수'],['g','평균 공시가(억)']],'p')}</select></label></div><div class="seg cpm" id="cpm" role="group" aria-label="기간">${[3,6,9,12].map(m=>`<button type="button" data-m="${m}">최근 ${m}개월</button>`).join('')}</div><div id="cmp"></div>`);
+ $('#m').innerHTML=pageHead('구역별 조건 비교','내 예산과 조건에는 어느 구역이 맞을까요?')+fitHTML()+sec('구역별 거래 가격 비교',`<div class="row"><label>평형대<select id="band">${opt([[0,'전체'],[20,'20평대'],[30,'30평대'],[40,'40평대'],[50,'50평대'],[60,'60평 이상']],0)}</select></label><label>기준<select id="met">${opt([['p','평균 매매가(억)'],['j','대지지분 평당가(억)'],['m','공시가 배수'],['g','평균 공시가(억)']],'p')}</select></label></div><div class="seg cpm" id="cpm" role="group" aria-label="기간">${[3,6,9,12].map(m=>`<button type="button" data-m="${m}">최근 ${m}개월</button>`).join('')}</div><div id="cmp"></div>`);
  const get={p:d=>d[6],j:d=>d[9]?d[6]/d[9]:NaN,m:d=>d[7]?d[6]/d[7]:NaN,g:d=>d[7]||NaN};
  const run=()=>{const b=+$('#band').value,k=$('#met').value,kn=$('#met').selectedOptions[0].textContent;document.querySelectorAll('#cpm button').forEach(x=>{const on=x.dataset.m==CPM;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
   const a=D.deals.filter(d=>d[8]!=2&&(!b||(b==60?d[3]>=60:d[3]>=b&&d[3]<b+10))&&d[6]);
