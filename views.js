@@ -108,7 +108,7 @@ function finder(){const q=$('#q'),h=$('#hits');let r=[];const show=()=>{const x=
  q.oninput=q.onfocus=show;$('#qf').onsubmit=e=>{e.preventDefault();show();if(r[0])pick(r[0]);else if(q.value.trim()){dSearch(q.value);go('deal')}};h.onclick=e=>{const b=e.target.closest('[data-i]');if(b)pick(r[b.dataset.i])};q.onkeydown=e=>{if(e.key=='Escape')h.hidden=true;if(e.key=='ArrowDown'&&!h.hidden){const b=h.querySelector('button');if(b){e.preventDefault();b.focus()}}}}
 document.addEventListener('pointerdown',e=>{const h=document.querySelector('#hits');if(h&&!(e.target.closest&&e.target.closest('.find')))h.hidden=true});
 /* 달력 */
-const SHORT={o:'실거래',p:'토허',y:'약정',c:'해제'},KO=['o','p','y','c'];
+const SHORT={o:'신고',p:'토허',y:'약정',c:'해제'},KO=['o','p','y','c'];
 // 달력 칸과 날짜별 목록 : 실거래신고를 공개일로 본다
 const openEv=E=>Object.fromEntries(Object.entries(E).map(([d,e])=>[d,{...e,o:e.q}]).filter(([,e])=>KO.some(k=>e[k].length)));
 const CNTBY={o:'계약일',p:'허가일',y:'약정일',c:'해제일'};
