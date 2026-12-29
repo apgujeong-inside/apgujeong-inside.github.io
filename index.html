@@ -420,12 +420,15 @@ small.yk{margin-left:4px;font-size:12px;color:var(--sub)}#list .at td small.yk{d
 
 /* v570 : 달력 기준 고르기 */
 div.calb{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:18px 0 10px}div.calb .seg{margin:0}
+
+/* v580 : 해제된 매매 */
+.day i.xx,.ti s{text-decoration:line-through;color:var(--sub);opacity:1}.day.h3 i.xx{color:var(--ink)}.day.sel i.xx{color:inherit}.dl .xh,h4.xh{color:var(--sub)!important}h4.xh small{font-size:13px;font-weight:400;font-family:var(--sans);margin-left:6px}.amt.dead small{text-decoration:none}
 </style></head><body>
 <header><a class="brand" href="#" data-go="b">압구정 인사이드</a><nav id="nav" aria-label="메뉴"></nav><div class="act"><a href="https://blog.naver.com/apgujeong_sinsa" target="_blank" rel="noopener" aria-label="네이버 블로그">블로그</a></div></header>
 <main id="m"><p>데이터를 불러오는 중…</p></main>
 <div class="wrap"><aside class="disc" id="disc"></aside><div class="util"><button id="mode" type="button">밝게 / 어둡게</button><span id="adm" hidden>관리자용</span></div></div>
 <footer><div class="wrap ft"><div class="nm"><small>APGUJEONG INSIDE</small><strong>압구정 <em>인사이드</em><br>공인중개사사무소</strong><p><i></i>대표 오정훈</p></div><div class="ct"><a class="n" href="tel:01021320815">010-2132-0815</a><span>서울 강남구 도산대로34길 36</span><span class="r">등록번호 11680-2026-00312</span><a href="https://blog.naver.com/apgujeong_sinsa" target="_blank" rel="noopener">네이버 블로그 바로가기</a></div></div></footer>
-<script src="insight.js?v=22"></script><script src="kakao.js?v=51"></script><script src="views.js?v=570"></script><script src="deal.js?v=570"></script><script src="plan.js?v=570"></script>
+<script src="insight.js?v=22"></script><script src="kakao.js?v=51"></script><script src="views.js?v=580"></script><script src="deal.js?v=580"></script><script src="plan.js?v=580"></script>
 <script>
 let D,tab='1';const $=s=>document.querySelector(s),Z='123456'.split('');
 const f=(n,p=2)=>n==null||!isFinite(n)?'-':(+n).toLocaleString('ko-KR',{maximumFractionDigits:p});
