@@ -162,12 +162,12 @@ function monthBox(E){
  const li=({d,r})=>{const first=d!=pd,wd=WD[new Date(d+'T00:00:00Z').getUTCDay()];pd=d;let nm=`${ZN[r[0]]} ${r[1]}`,s='',s2='',amt='',mv='';
   if(k=='p'){s=esc(r[6]||'');amt=`<small class="${r[4]=='no'?'up':''}">${permitLabel(r)}</small>`;T.push(`- ${md(d)} ${nm} ${permitLabel(r)}`)}
   else{nm+=` ${r[3]||'-'}평`;const no=v=>!v||/^(-|미정)$/.test(v),fl=[k=='y'||no(r[4])?'':r[4]+'동',no(r[5])?'':r[5]+'층'].filter(Boolean).join(' ');let v=null,b='',tag='',memo='';
-   if(k=='y'){const q=r[6]!=null?pledgeBase(r):null;if(q){v=q.v;b=`${q.b.nm} ${f2(q.b.amt)} · ${q.b.w}`}}
-   else if(k=='o'){if(reReport(r)){tag='재신고';memo=won2(r[15])}else{const p=prevDeal(r);if(p.b){v=+(r[6]-p.b[6]).toFixed(2);b=`${p.b[1]} ${f2(p.b[6])} · ${bsW(p.b,r[2])}`}if(p.high)tag='<span class="up">신고가</span>'}}
-   s=[fl,k=='c'?`계약일 ${sd8(r[2])}`:'',k!='y'&&r[13]=='직거래'?'직거래':'',k=='y'&&r[7]&&r[7]!='약정중'?esc(r[7]):''].filter(Boolean).join(' · ');s2=b?'직전 '+b:memo;
-   amt=`<b>${f2(r[6])}억</b>`;mv=(tag?`<small>${tag}</small>`:'')+(v!=null?`<small>${mvT(v)}</small>`:'');
+   if(k=='y'){const q=r[6]!=null?pledgeBase(r):null;if(q){v=q.v;b=[`${q.b.nm} ${f2(q.b.amt)}`,q.b.w]}}
+   else if(k=='o'){if(reReport(r)){tag='재신고';memo=won2(r[15])}else{const p=prevDeal(r);if(p.b){v=+(r[6]-p.b[6]).toFixed(2);b=[`${p.b[1]} ${f2(p.b[6])}`,bsW(p.b,r[2])]}if(p.high)tag='<span class="up">신고가</span>'}}
+   s=[fl,k=='c'?`계약일 ${sd8(r[2])}`:'',k!='y'&&r[13]=='직거래'?'직거래':'',k=='y'&&r[7]&&r[7]!='약정중'?esc(r[7]):''].filter(Boolean).join(' · ');s2=memo;
+   amt=`<b>${f2(r[6])}억</b>`;mv=(tag&&v==null?`<small>${tag}</small>`:'')+(v!=null?`<small>${tag?tag+' ':''}${mvT(v)}</small>`:'')+(b?`<small>직전 ${b[0]}</small><small>${b[1]}</small>`:'');
    T.push(`- ${md(d)} ${nm} ${fl?fl+' ':''}${f2(r[6])}억${v?` (직전 대비 ${v>0?'+':'−'}${f2(Math.abs(v))}억)`:''}${/신고가/.test(tag)?' [신고가]':tag?' [재신고]':''}`)}
-  return`<li class="${first?'f':''}"><span class="d">${first?`${md(d)}<small>${wd}</small>`:''}</span><div><b>${nm}</b>${s?`<small>${s}</small>`:''}${s2?`<small>${s2}</small>`:''}</div><div class="amt${k=='c'?' dead':''}">${amt}${mv}</div></li>`};
+  return`<li class="${first?'f':''}"><span class="d">${first?`${md(d)}<small>${wd}</small>`:''}</span><div><b>${nm}</b>${s?`<small>${s}</small>`:''}${k=='o'&&/^\d{4}-/.test(r[12]||'')?`<small>실거래가 공개일 <span class="nb">${r[12]}</span></small>`:''}${s2?`<small>${s2}</small>`:''}</div><div class="amt${k=='c'?' dead':''}">${amt}${mv}</div></li>`};
  const SN=calN(k,L.map(x=>x.r),BR.m);if(!SN.some(x=>x[0]==BR.s))BR.s='';
  const grp=(SN.length?SN.filter(x=>!BR.s||x[0]==BR.s):[['','',0]]).map(([c,t,n])=>{pd='';if(c)T.push(`${T.length?'\n':''}■ ${t} ${n}건`);return(c?`<h4>${t} ${n}건</h4>`:'')+`<ul class="dl">${L.filter(x=>!c||subOf(k,x.r)==c).map(li).join('')}</ul>`}).join(''),h=L.length?grp:'',
   chip=SN.length>1?`<div class="sbs" role="group" aria-label="구분 고르기">${[['','전체',L.length],...SN].map(([c,t,n])=>`<button type="button" data-s="${c}" class="${BR.s==c?'on':''}" aria-pressed="${BR.s==c}">${t} <b>${n}</b></button>`).join('')}</div>`:'';
