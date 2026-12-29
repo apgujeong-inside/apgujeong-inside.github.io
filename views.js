@@ -117,7 +117,7 @@ function calendar(foc){
  const y=+BR.m.slice(0,4),m=+BR.m.slice(5),first=new Date(Date.UTC(y,m-1,1)).getUTCDay(),last=new Date(Date.UTC(y,m,0)).getUTCDate(),pm=IN.addM(BR.m,-1),ks=BR.k?[BR.k]:KO,sum=(ym,k)=>Object.keys(E).filter(d=>d.startsWith(ym)).reduce((s,d)=>s+E[d][k].length,0);
  const sub=k=>`<span class="bs">${cntBy(k)} 기준</span>${(k=='y'&&pm<OPEN0)||(k=='o'&&byOp()&&pm<OP0())?'':`<span class="pv">전월 ${sum(pm,k)}건</span>`}${(t=>t?`<span class="sbl">${t}</span>`:'')(subT(k,Object.keys(E).filter(d=>d.startsWith(BR.m)).flatMap(d=>E[d][k]),BR.m))}`;
  let cells='<span class="day off"></span>'.repeat(first);
- for(let d=1;d<=last;d++){const dt=`${BR.m}-${String(d).padStart(2,'0')}`,e=E[dt],g=e?ks.filter(k=>e[k].length):[],XI=`<i class="many xx">매매 ${e?e.x.length:0}</i>`,xn=e&&(!BR.k||BR.k=='o')?e.x.length:0,n=g.reduce((s,k)=>s+e[k].length,0);
+ for(let d=1;d<=last;d++){const dt=`${BR.m}-${String(d).padStart(2,'0')}`,e=E[dt],g=e?ks.filter(k=>e[k].length):[],xn=e&&(!BR.k||BR.k=='o')?(BR.k?e.x:xOnly(e.x,dt)).length:0,XI=`<i class="many xx">매매 ${xn}</i>`,n=g.reduce((s,k)=>s+e[k].length,0);
   cells+=`<button type="button" class="day h${!n?0:n<3?1:n<9?2:3}${dt==BR.d&&!BR.all?' sel':''}${dt==now?' now':''}" data-d="${dt}" aria-pressed="${dt==BR.d&&!BR.all}" aria-label="${m}월 ${d}일${dt==now?' 오늘':''} ${n}건${xn?` 해제된 매매 ${xn}건`:''}"><b>${d}</b>${dt==now?'<em>오늘</em>':''}${g.map(k=>`<i class="many">${SHORT[k]} ${e[k].length}</i>`+(k=='o'&&xn?XI:'')).join('')}${xn&&!g.includes('o')?XI:''}${n?`<i class="few">${n}건</i>`:''}${xn?`<i class="few xx">${xn}건</i>`:''}</button>`}
  const ms=Z.filter(z=>BR.z=='all'||z==BR.z).flatMap(z=>((D.stages.zones[z]||{}).schedule||[]).filter(r=>r[1].startsWith(BR.m.replace('-','.'))).map(r=>`${z}구역 ${r[2]} (${r[1]} 예정)`));
  $('#brief').innerHTML=`<div class="wrap"><div class="cl"><div class="bt"><h2>오늘의 압구정</h2><span class="calnav"><button type="button" data-n="-1" aria-label="이전 달">‹</button>${y}년 ${m}월<button type="button" data-n="1" aria-label="다음 달">›</button></span></div>
@@ -138,12 +138,13 @@ document.addEventListener('click',e=>{const t=e.target;if(!BR.k||!t.closest||!$(
 document.querySelector('#m').addEventListener('click',()=>{}); // 아이폰은 이 줄이 있어야 빈 곳을 눌러도 알아챈다
 const oth=(d,p='')=>!hasOp(d)?'':p+(byOp()?`계약일 ${d[2]}`:`실거래가 공개일 ${d[12]}`); // 달력에 쓰지 않은 쪽 날짜
 // 해제된 매매의 흐름 : 계약 → 공개 → 해제
+const xOnly=(a,dt)=>a.filter(d=>d[14]!=dt); // 공개(계약)된 날 바로 해제된 거래는 그날의 매매해제에 이미 나오므로 두 번 적지 않는다
 const flow=(d,h=1)=>{const f=t=>t.slice(0,4)==(d[14]||d[2]).slice(0,4)?md(t):sd8(t),a=[['계약',d[2]],...(hasOp(d)?[['공개',d[12]]]:[]),...(d[14]?[['해제',d[14]]]:[])].sort((x,y)=>x[1].localeCompare(y[1]));return a.map(([n,t])=>h?`<span class="nb">${n} ${f(t)}</span>`:n+' '+f(t)).join(' → ')};
 function dayBox(E){
  if(BR.all&&BR.k)return monthBox(E);
  // 오늘 올라온 기록이 아직 없으면 그 사실을 알리고 가장 최근 기록을 이어서 보여 준다
  const td=TODAY(),cn=d=>(BR.k?[BR.k]:KO).reduce((s,k)=>s+((E[d]||{})[k]||[]).length,0),lt=BR.d==td&&!cn(td)?Object.keys(E).filter(d=>d<td&&cn(d)).sort().pop():null,day=lt||BR.d,td0=new Date(td+'T00:00:00Z');
- const e0=E[day]||{o:[],p:[],c:[],y:[],x:[]},e=BR.k?{o:[],p:[],c:[],y:[],x:[],[BR.k]:e0[BR.k]}:e0,cnt=KO.reduce((s,k)=>s+e[k].length,0),dt=new Date(day+'T00:00:00Z'),title=`${dt.getUTCMonth()+1}월 ${dt.getUTCDate()}일 (${WD[dt.getUTCDay()]})`,txt=[];
+ const e0=E[day]||{o:[],p:[],c:[],y:[],x:[]},e=BR.k?{o:[],p:[],c:[],y:[],x:[],[BR.k]:e0[BR.k]}:{...e0,x:xOnly(e0.x,day)},cnt=KO.reduce((s,k)=>s+e[k].length,0),dt=new Date(day+'T00:00:00Z'),title=`${dt.getUTCMonth()+1}월 ${dt.getUTCDate()}일 (${WD[dt.getUTCDay()]})`,txt=[];
  const dl=d=>{const rr=reReport(d),p=rr?{b:null,high:false}:prevDeal(d),v=p.b?+(d[6]-p.b[6]).toFixed(2):null;return{p,v,rr,nm:`${ZN[d[0]]} ${d[1]} ${d[3]||'-'}평`,fl:`${d[4]!='-'?d[4]+'동 ':''}${d[5]}층`}};
  const row=(d,k)=>{const x=dl(d),dd=k=='c'||k=='x';txt.push(`- ${x.nm} ${x.fl} ${f2(d[6])}억${!dd&&x.v?` (직전 대비 ${x.v>0?'+':'−'}${f2(Math.abs(x.v))}억)`:''}${!dd&&x.p.high?' [신고가]':''}${!dd&&x.rr?' [해제 후 재신고]':''}${k=='o'?oth(d,' · '):` · ${flow(d,0)}`}`);
   return`<li><div><b>${x.nm}</b><small>${x.fl}${dd?'':oth(d,' · ')}${d[13]=='직거래'?' · 직거래':''}</small>${dd?`<small>${flow(d)}</small>`:''}${d[15]?`<small>${won2(d[15])}</small>`:''}</div><div class="amt${dd?' dead':''}"><b>${f2(d[6])}억</b>${!dd&&x.v!=null?`<small>${x.p.high?'<span class="up">신고가</span> ':''}${mvT(x.v)}</small><small>직전 ${x.p.b[1]} ${f2(x.p.b[6])}</small><small>${bsW(x.p.b,d[2])}</small>`:!dd&&x.rr?'<small>재신고</small>':k=='x'?'<small>해제됨</small>':''}</div></li>`};
