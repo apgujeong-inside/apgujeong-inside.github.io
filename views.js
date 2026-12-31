@@ -69,9 +69,9 @@ function events(z){const E={},add=(dt,k,r)=>{if(!/^\d{4}-\d\d-\d\d/.test(dt||'')
  D.permits.filter(ok).forEach(p=>add(p[2],'p',p));D.pledges.filter(ok).forEach(p=>add(p[2],'y',p));return E}
 // 원계약이 해제되고 다시 신고된 거래는 새 가격이 아니므로 비교 대상에서 뺀다
 const reReport=o=>/해제 후.*재신고/.test(o[15]||'');
-function prevDeal(d){let b=null,mx=0;const g=gk(d);D.deals.forEach(o=>{if(o[8]!=2&&o[6]&&o[2]<d[2]){if(gk(o)==g&&!reReport(o)&&(!b||o[2]>=b[2]))b=o;if(o[1]==d[1]&&o[3]==d[3])mx=Math.max(mx,o[6])}});return{b,high:mx>0&&d[6]>mx}} // 신고가는 같은 단지·평형 안에서만 따진다
-// 최고가 : 지금까지 가장 비싼 거래(2006년 이후, 같은 단지·평형, 해제 제외, 거래 2건 이상). 당시 신고가 : 계약한 날에는 가장 비쌌지만 그 뒤에 깨진 거래
-const topOf=d=>{const m=D._top||(D._top=(()=>{const g=new Map();D.deals.forEach(o=>{if(o[8]==2||!o[6]||!o[3])return;const k=o[1]+'|'+o[3],e=g.get(k)||{x:0,n:0};e.n++;e.x=Math.max(e.x,o[6]);g.set(k,e)});return g})()),e=m.get(d[1]+'|'+d[3]);return d[8]!=2&&!!e&&e.n>1&&d[6]==e.x};
+function prevDeal(d){let b=null,mx=0;const g=gk(d);D.deals.forEach(o=>{if(o[8]!=2&&o[6]&&o[2]<d[2]){if(gk(o)!=g)return;if(!reReport(o)&&(!b||o[2]>=b[2]))b=o;mx=Math.max(mx,o[6])}});return{b,high:mx>0&&d[6]>mx}} // 최고가도 등락과 같은 기준(같은 구역·평형 또는 같은 단지·평형)으로 따진다
+// 최고가 : 지금까지 가장 비싼 거래(2006년 이후, 등락 비교에서 고른 기준, 해제 제외, 거래 2건 이상). 당시 신고가 : 계약한 날에는 가장 비쌌지만 그 뒤에 깨진 거래
+const topOf=d=>{const C=D._top||(D._top={}),m=C[BASIS]||(C[BASIS]=(()=>{const g=new Map();D.deals.forEach(o=>{if(o[8]==2||!o[6]||!o[3])return;const k=gk(o),e=g.get(k)||{x:0,n:0};e.n++;e.x=Math.max(e.x,o[6]);g.set(k,e)});return g})()),e=m.get(gk(d));return d[8]!=2&&!!e&&e.n>1&&d[6]==e.x};
 const hiOf=(d,high)=>topOf(d)?'최고가':high?'당시 신고가':'',hiTag=t=>t?`<span class="${t=='최고가'?'up':'was'}">${t}</span>`:'';
 const permitLabel=p=>p[4]=='no'?'불허가':p[4]=='cancel'?'취소':String(p[5]).includes('복지')?'복지편익시설':'허가';
 // 구역 경계: 서울시 도시계획사업(서울플랜+) 공간정보 2026.9 / 한강·도로·역은 약도
