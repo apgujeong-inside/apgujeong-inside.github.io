@@ -50,7 +50,11 @@ const LAND={"미성1차|34":18.65,"미성1차|50":27.29,"미성1차|58":32.14,"�
 // 동과 층이 정해진 약정은 엑셀이 추정으로 적었어도 세대별 공시가 자료에서 실제 값을 찾아 쓴다 (그 층의 값이 하나로 정해질 때만)
 function pledgeExact(j){(j.pledges||[]).forEach(p=>{const Q=j.zones[p[0]];if(!Q||!p[4]||!p[5]||!p[6]||p[16]=='동·층')return;const G=new Set(),L=new Set();Q.u.split(';').forEach(s=>{const[d,h,i,g]=s.split(','),b=Q.b[i];if(d==p[4]&&Math.floor(h/100)==+p[5]&&+b[3]==+p[3]&&Q.n[b[0]].replace(/\(.*$/,'').trim()==p[1]){G.add(+g);L.add(+b[2])}});
  if(G.size!=1||L.size!=1)return;const[g]=G,[l]=L;if(!(g>0&&l>0))return;p[8]=g;p[9]=+(p[6]/g).toFixed(2);p[10]=l;p[11]=+(p[6]/l).toFixed(2);p[16]='동·층'})}
-function fixData(j){pledgeExact(j);const ok=t=>/^\d{4}-\d\d-\d\d$/.test(t||'')&&t<=TODAY(),l=[...j.deals.flatMap(d=>[d[12],d[8]==2?d[14]:'']),...j.permits.map(p=>p[2]),...(j.pledges||[]).map(p=>p[2])].filter(ok).sort().pop();if(l&&(!j.asof||l>j.asof))j.asof=l;if(j.asks)j.asks.rows.forEach(r=>{if(r[3]==null)r[3]=LAND[r[1]+'|'+r[2]]??null});return j}
+// 새로 공개된 매매는 엑셀에 대지지분·공시가가 아직 비어 있을 수 있다. 동과 층이 있으면 세대별 자료에서 찾아 채운다 (그 층의 값이 하나로 정해질 때만, 이미 적힌 값은 그대로)
+function dealFill(j){const X={};(j.deals||[]).forEach(d=>{if(d[7]&&d[9]&&d[10]||!d[4]||!/^\d+$/.test(d[5])||!j.zones[d[0]])return;
+ const x=X[d[0]]=X[d[0]]||(()=>{const Q=j.zones[d[0]],m={};Q.u.split(';').forEach(s=>{const[o,h,i,g]=s.split(','),b=Q.b[i],k=[o,Math.floor(h/100),+b[3],Q.n[b[0]].replace(/\(.*$/,'').trim()].join('|'),e=m[k]=m[k]||{g:new Set(),l:new Set()};e.g.add(+g);e.l.add(+b[2])});return m})(),e=x[[d[4],+d[5],+d[3],d[1]].join('|')];if(!e)return;
+ const[g]=e.g,[l]=e.l;if(!d[7]&&e.g.size==1&&g>0)d[7]=g;if(!d[9]&&e.l.size==1&&l>0)d[9]=l;if(!d[10]&&d[9]&&d[6])d[10]=+(d[6]/d[9]).toFixed(2)})}
+function fixData(j){pledgeExact(j);dealFill(j);const ok=t=>/^\d{4}-\d\d-\d\d$/.test(t||'')&&t<=TODAY(),l=[...j.deals.flatMap(d=>[d[12],d[8]==2?d[14]:'']),...j.permits.map(p=>p[2]),...(j.pledges||[]).map(p=>p[2])].filter(ok).sort().pop();if(l&&(!j.asof||l>j.asof))j.asof=l;if(j.asks)j.asks.rows.forEach(r=>{if(r[3]==null)r[3]=LAND[r[1]+'|'+r[2]]??null});return j}
 const TODAY=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'}); // 한국 시간 기준 오늘
 const OPEN0='2026-12'; // 매매약정 기록을 시작한 달
 const KIND={o:['매매계약','k-o'],p:['토지거래허가','k-p'],c:['매매해제','k-c'],y:['매매약정','k-y']};
