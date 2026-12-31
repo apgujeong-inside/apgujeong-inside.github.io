@@ -3,7 +3,7 @@ const BASE=location.pathname.replace(/[^/]*$/,''),SHELL=()=>(location.pathname.m
 const SUBS={sise:[['sise','시세·매물'],['deal','매매검색'],['vol','거래량'],['i','가격 흐름'],['deal-zone','구역별 인사이트'],['deal-info','인포그래픽']],z:[['z','재건축 현황'],['c','구역별 조건 비교']],cond:[['cond','살 때 확인할 것'],['check','조합원 자격'],['tax','세금 계산']]};
 const GRP=k=>isPlan(k)||k=='sise'||k=='i'||k=='vol'||k.startsWith('deal')?'sise':Z.includes(k)||k=='c'?'z':k=='check'||k=='tax'?'cond':k;
 const TITLE={b:'압구정 재건축 시세와 매매약정',sise:'시세·매물',deal:'매매검색','deal-zone':'구역별 인사이트','deal-info':'거래 인포그래픽',i:'가격 흐름',vol:'거래량',budget:'내 예산으로 찾기',z:'재건축 현황',c:'구역별 조건 비교',cond:'살 때 확인할 것',check:'조합원 자격',tax:'세금 계산'};
-function subNav(k){const g=GRP(k),s=SUBS[g];document.title=(isPlan(k)?planOf(k).t+' 시세':Z.includes(k)?k+'구역 재건축 현황':TITLE[k]||'')+' | 압구정 인사이드';if(!s)return;const on=Z.includes(k)?'z':isPlan(k)?'sise':k;
+function subNav(k){const g=GRP(k),s=SUBS[g];document.title='압구정 인사이드 | '+(isPlan(k)?planOf(k).t+' 시세':Z.includes(k)?k+'구역 재건축 현황':TITLE[k]||'압구정 재건축');if(!s)return;const on=Z.includes(k)?'z':isPlan(k)?'sise':k;
  $('#m').insertAdjacentHTML('afterbegin',`<div class="subn n${s.length}" role="group" aria-label="${tabs.find(t=>t[0]==g)[1]} 안의 화면">${s.map(([q,t])=>`<button type="button" data-go="${q}" class="${q==on?'on':''}"${q==on?' aria-current="page"':''}>${t}</button>`).join('')}</div>`);}
 /* 평형마다 짧은 주소 : 신현대12차 35평 = sh12-35 */
 const CXC=[['미성','ms'],['신현대','sh'],['현대','hd'],['한양','hy']],slug=(nm,py)=>(nm=='현대65동'?'hd65':nm=='대림빌라트'?'dlv':nm=='현대빌라트'?'hdv':(m=>m?(CXC.find(c=>c[0]==m[1])||['','x'])[1]+m[2]:'x')(nm.match(/^(신현대|현대|미성|한양)(\d+)차$/)))+'-'+py;
