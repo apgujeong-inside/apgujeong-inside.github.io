@@ -1,8 +1,8 @@
 /* ───── 메뉴 묶음, 평형별 한 장, 내 예산, 매수 조건 ───── */
 const BASE=location.pathname.replace(/[^/]*$/,''),SHELL=()=>(location.pathname.match(/\/([a-z]+\d*-\d+)\.html$/)||[])[1]||''; // 평형 페이지(sh12-35.html)로 들어오면 그 평형을 연다
-const SUBS={sise:[['sise','시세·매물'],['deal','매매검색'],['vol','거래량'],['i','가격 흐름'],['deal-zone','구역별 인사이트'],['deal-info','인포그래픽']],z:[['z','재건축 현황'],['c','구역별 조건 비교']],cond:[['cond','살 때 확인할 것'],['check','조합원 자격'],['tax','세금 계산']]};
+const SUBS={sise:[['sise','시세·매물'],['deal','매매검색'],['vol','거래량'],['i','가격 흐름'],['deal-zone','구역별 인사이트'],['deal-info','인포그래픽']],z:[['z','진행 단계'],['c','구역별 조건 비교']],cond:[['cond','살 때 확인할 것'],['check','조합원 자격'],['tax','세금 계산']]};
 const GRP=k=>isPlan(k)||k=='sise'||k=='i'||k=='vol'||k.startsWith('deal')?'sise':Z.includes(k)||k=='c'?'z':k=='check'||k=='tax'?'cond':k;
-const TITLE={b:'압구정 재건축 시세와 매매약정',sise:'시세·매물',deal:'매매검색','deal-zone':'구역별 인사이트','deal-info':'거래 인포그래픽',i:'가격 흐름',vol:'거래량',budget:'내 예산으로 찾기',z:'재건축 현황',c:'구역별 조건 비교',cond:'살 때 확인할 것',check:'조합원 자격',tax:'세금 계산'};
+const TITLE={b:'압구정 재건축 시세와 매매약정',sise:'시세·매물',deal:'매매검색','deal-zone':'구역별 인사이트','deal-info':'거래 인포그래픽',i:'가격 흐름',vol:'거래량',budget:'예산별 평형',z:'재건축 현황',c:'구역별 조건 비교',cond:'살 때 확인할 것',check:'조합원 자격',tax:'세금 계산'};
 function subNav(k){const g=GRP(k),s=SUBS[g];document.title='압구정 인사이드 | '+(isPlan(k)?planOf(k).t+' 시세':Z.includes(k)?k+'구역 재건축 현황':TITLE[k]||'압구정 재건축');if(!s)return;const on=Z.includes(k)?'z':isPlan(k)?'sise':k;
  $('#m').insertAdjacentHTML('afterbegin',`<div class="subn n${s.length}" role="group" aria-label="${tabs.find(t=>t[0]==g)[1]} 안의 화면">${s.map(([q,t])=>`<button type="button" data-go="${q}" class="${q==on?'on':''}"${q==on?' aria-current="page"':''}>${t}</button>`).join('')}</div>`);}
 /* 평형마다 짧은 주소 : 신현대12차 35평 = sh12-35 */
@@ -38,7 +38,7 @@ function planPage(k){const p=planOf(k),{nm,py,z,o}=p,all=D.deals.filter(d=>d[1]=
  let u=location.origin+BASE+'#'+k;fetch(BASE+k+'.html',{method:'HEAD'}).then(r=>{if(r.ok)u=location.origin+BASE+k+'.html'}).catch(()=>{});
  $('#shr').onclick=e=>{const t=p.t+' 시세 | 압구정 인사이드';if(navigator.share&&matchMedia('(pointer:coarse)').matches)navigator.share({title:t,url:u}).catch(()=>{});else copyText(u,e.currentTarget)};}
 /* ───── 내 예산 ───── */
-function budgetPage(){$('#m').innerHTML=pageHead('내 예산으로 찾기','예산으로 살 수 있는 평형과, 분담금까지 더한 금액을 봅니다')+(budgetHTML()||'<p class="note">최저매물호가 자료가 없습니다.</p>');budget()}
+function budgetPage(){$('#m').innerHTML=pageHead('예산별 평형','예산으로 살 수 있는 평형과, 분담금까지 더한 금액을 봅니다')+(budgetHTML()||'<p class="note">최저매물호가 자료가 없습니다.</p>');budget()}
 const budgetStrip=()=>!D.asks?'':`<section id="bst"><div class="ti"><h2>내 예산으로 찾기</h2><span>예산을 누르면 살 수 있는 평형이 나옵니다</span></div><div class="bst">${[40,50,60,70,80,100].map(v=>`<button type="button" data-bg="${v}">${v}억</button>`).join('')}</div></section>`;
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-bg]');if(b){BG.b=+b.dataset.bg;go('budget')}});
 /* ───── 매수 조건 ───── */

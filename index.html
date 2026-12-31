@@ -428,12 +428,14 @@ div.calb{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:18px
 .adb{margin-top:16px;padding:12px 14px 14px;border:1px dashed var(--num)}.adb small{display:block;font-size:13px;color:var(--sub);margin-bottom:8px}.adb>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.adb button{height:44px;padding:0 4px;border:1px solid var(--num);background:var(--card);color:var(--num);font-size:14px;font-weight:700;white-space:nowrap}.adb button:hover{background:var(--l1)}
 .shot .ds,.shot .ds.mo{max-height:none!important;overflow:visible!important;flex:none!important;min-height:0!important}.nob:before{content:none!important}
 .was,.dq .hi.was{color:var(--sub);font-weight:500}#dayBox .amt small>span.up:not([class*=' ']){color:var(--pos)}
+/* v750 : 메뉴 이름이 길어져 휴대폰에서 글자 사이를 조금 좁힌다 */
+@media(max-width:430px){#nav button{letter-spacing:-.045em}}
 </style></head><body>
 <header><a class="brand" href="#" data-go="b">압구정 인사이드</a><nav id="nav" aria-label="메뉴"></nav><div class="act"><a href="https://blog.naver.com/apgujeong_sinsa" target="_blank" rel="noopener" aria-label="네이버 블로그">블로그</a></div></header>
 <main id="m"><p>데이터를 불러오는 중…</p></main>
 <div class="wrap"><aside class="disc" id="disc"></aside><div class="util"><button id="mode" type="button">밝게 / 어둡게</button><span id="adm" hidden>관리자용</span></div></div>
 <footer><div class="wrap ft"><div class="nm"><small>APGUJEONG INSIDE</small><strong>압구정 <em>인사이드</em><br>공인중개사사무소</strong><p><i></i>대표 오정훈</p></div><div class="ct"><a class="n" href="tel:01021320815">010-2132-0815</a><span>서울 강남구 도산대로34길 36</span><span class="r">등록번호 11680-2026-00312</span><a href="https://blog.naver.com/apgujeong_sinsa" target="_blank" rel="noopener">네이버 블로그 바로가기</a></div></div></footer>
-<script src="insight.js?v=22"></script><script src="kakao.js?v=51"></script><script src="views.js?v=740"></script><script src="deal.js?v=740"></script><script src="plan.js?v=740"></script>
+<script src="insight.js?v=22"></script><script src="kakao.js?v=51"></script><script src="views.js?v=750"></script><script src="deal.js?v=750"></script><script src="plan.js?v=750"></script>
 <script>
 let D,tab='1';const $=s=>document.querySelector(s),Z='123456'.split('');
 const f=(n,p=2)=>n==null||!isFinite(n)?'-':(+n).toLocaleString('ko-KR',{maximumFractionDigits:p});
@@ -550,7 +552,7 @@ function compare(){
   '<p class="note">"평형 없음"은 그 구역에 해당 평형대 세대가 없다는 뜻입니다. 괄호는 거래 건수, 해제 거래는 제외합니다. 노란 막대는 비교값이 가장 낮은 구역입니다. 최근 두 달은 신고가 덜 끝나 건수가 적을 수 있습니다. 건수가 적으면 평균이 크게 흔들리고, 동·층·분담금 차이는 반영되지 않습니다.</p>'};
  $('#band').onchange=$('#met').onchange=run;$('#cpm').onclick=e=>{const m=e.target.dataset.m;if(m){CPM=m;run()}};run();fitRun();
 }
-const tabs=[['b','오늘의 압구정'],['sise','시세·매매'],['budget','내 예산'],['z','구역 정보'],['cond','매수 조건']];
+const tabs=[['b','오늘의 압구정'],['sise','시세·매매'],['budget','예산별 평형'],['z','재건축 현황'],['cond','규제·세금']];
 let PRE=null; // PRE: 검색에서 넘어온 단지·평형
 const KEYS=['b','sise','z','deal','deal-zone','deal-info','vol',...Z,'i','c','tax','check','budget','cond'],SEC=['brief','index','news'],
  fromHash=()=>{const[k,q]=decodeURIComponent(location.hash.slice(1)).split('?');if(k=='deal'&&q)dealParse(q);if(k=='sise'&&q)siseParse(q);return k=='zones'?'z':KEYS.includes(k)||SEC.includes(k)||isPlan(k)?k:!k&&isPlan(SHELL())?SHELL():'b'};
