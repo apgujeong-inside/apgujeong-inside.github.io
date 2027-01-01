@@ -151,7 +151,7 @@ function dInfo(){const z=IGZ,zn=z=='all'?'압구정':z+'구역',inz=r=>z=='all'|
  const gp=[...new Set(d.map(r=>r.nm))].map(n=>[n,d.filter(r=>r.nm==n).length]);gp.sort((a,b)=>b[1]-a[1]);const gm=gp[0][1];
  // 저층
  const lf=IS().M.R.lo,low=(1+lf)*100,I=IS(),Q=IN.queue(D,I.pl),cv=Math.round(Q.conv*100);
- const all=DR().filter(r=>r.k=='d'&&!r.x&&inz(r)),ys=[];for(let y=2006;y<=+D.asof.slice(0,4);y++)ys.push(y);const yc=ys.map(y=>all.filter(r=>r.dt.startsWith(y)).length),ym=yc.indexOf(Math.max(...yc)),W=innerWidth<700?360:520;
+ const all=DR().filter(r=>r.k=='d'&&!r.x&&inz(r)),ys=[];for(let y=2006;y<=+dMax().slice(0,4);y++)ys.push(y);const yc=ys.map(y=>all.filter(r=>r.dt.startsWith(y)).length),ym=yc.indexOf(Math.max(...yc)),W=innerWidth<700?360:520;
  const YY=sp.n>24,ms=[];for(let m=sp.s.slice(0,YY?4:7);m<=b0.slice(0,YY?4:7);m=YY?String(+m+1):IN.addM(m,1))ms.push(m);if(IGM=='12'&&ms.length>12)ms.shift();const pm=DR().filter(r=>r.k=='p'&&!r.x&&inz(r)),MC=[ms.map(m=>pm.filter(r=>r.dt.startsWith(m)).length),ms.map(m=>all.filter(r=>r.dt.startsWith(m)).length)],one=innerWidth<700;
  $('#dv').innerHTML=bar+`<div class="ig"><div class="w big"><h3>${PT} ${zn}에서<br><em>${f(d.length)}건</em>, 모두 <em>${dWon(sum)}</em>이 거래됐습니다</h3><p>${sd8(sp.s)} ~ ${sd8(b0)} 계약, 해제된 거래 제외</p><div class="kpi four">${K('평균 매매가',f2(sum/d.length)+'억','전체 평형 평균')}${K('가장 높은 금액',f2(hi.amt)+'억',who(hi))}${K('가장 낮은 금액',f2(lo.amt)+'억',who(lo))}${K('신고가 거래',d.filter(r=>r.hi).length+'건','계약한 날 기준, '+bsN())}</div></div>
  <div class="w" id="im"></div>
@@ -257,13 +257,14 @@ function dSp(m){const F=(s,b,t)=>({s,a:IN.shift(s,-1),b,t,n:(+b.slice(0,4)-+s.sl
  if(m[0]=='r'){const[a,b]=m.slice(1).split('~');return F(a,b,a==b?sd8(a)+' 하루':sd8(a)+' ~ '+sd8(b))}
  const t=DPER.find(x=>x[0]==m)[1];return m=='0'?F('2006-01-01',D.asof,'전체 기간'):F(IN.shift(dFrom(m),1),D.asof,t)}
 const perSel=(id,m)=>`<select id="${id}">${opt([...DPER,['y','연도 고르기'],['m','월 고르기'],['r','기간 직접 설정']],/^[ymr]/.test(m)?m[0]:m)}</select>`;
-function perBox(box,m,set){const el=$(box);if(!el)return;const k=m[0],Y0=+D.asof.slice(0,4),ys=[];for(let y=Y0;y>=2006;y--)ys.push([y,y+'년']);
+const dMax=()=>{const t=TODAY();return t>D.asof?t:D.asof};
+function perBox(box,m,set){const el=$(box);if(!el)return;const k=m[0],M0=dMax(),Y0=+M0.slice(0,4),ys=[];for(let y=Y0;y>=2006;y--)ys.push([y,y+'년']);
  if(!/[ymr]/.test(k)){el.innerHTML='';el.hidden=true;return}el.hidden=false;
  if(k=='y'){el.innerHTML=`<label>연도<select data-u="y">${opt(ys,m.slice(1))}</select></label>`;el.onchange=()=>set('y'+el.querySelector('select').value)}
- else if(k=='m'){const y=m.slice(1,5),mo=m.slice(6),mx=+y==Y0?+D.asof.slice(5,7):12;el.innerHTML=`<label>연도<select data-u="y">${opt(ys,y)}</select></label><label>월<select data-u="m">${opt(Array.from({length:mx},(_,i)=>[String(i+1).padStart(2,'0'),i+1+'월']),mo)}</select></label>`;el.onchange=()=>{const[a,b]=[...el.querySelectorAll('select')].map(x=>x.value),v=a+'-'+b;set('m'+(v>D.asof.slice(0,7)?D.asof.slice(0,7):v))}}
- else{const[a,b]=m.slice(1).split('~');el.innerHTML=`<label>시작일<input type="date" min="2006-01-01" max="${D.asof}" value="${a}"></label><label>종료일<input type="date" min="2006-01-01" max="${D.asof}" value="${b}"></label><button type="button">이 기간으로 조회</button>`;el.onchange=null;
+ else if(k=='m'){const y=m.slice(1,5),mo=m.slice(6),mx=+y==Y0?+M0.slice(5,7):12;el.innerHTML=`<label>연도<select data-u="y">${opt(ys,y)}</select></label><label>월<select data-u="m">${opt(Array.from({length:mx},(_,i)=>[String(i+1).padStart(2,'0'),i+1+'월']),mo)}</select></label>`;el.onchange=()=>{const[a,b]=[...el.querySelectorAll('select')].map(x=>x.value),v=a+'-'+b;set('m'+(v>M0.slice(0,7)?M0.slice(0,7):v))}}
+ else{const[a,b]=m.slice(1).split('~');el.innerHTML=`<label>시작일<input type="date" min="2006-01-01" max="${M0}" value="${a}"></label><label>종료일<input type="date" min="2006-01-01" max="${M0}" value="${b}"></label><button type="button">이 기간으로 조회</button>`;el.onchange=null;
   el.querySelector('button').onclick=()=>{let[x,y]=[...el.querySelectorAll('input')].map(i=>i.value);if(!dD(x)||!dD(y))return;if(x>y)[x,y]=[y,x];set('r'+x+'~'+y)}}}
-const perInit=(v,old)=>v=='y'?'y'+D.asof.slice(0,4):v=='m'?'m'+D.asof.slice(0,7):v=='r'?'r'+dSp(old).s+'~'+(dSp(old).b>D.asof?D.asof:dSp(old).b):v;
+const perInit=(v,old)=>{const m=dMax();return v=='y'?'y'+m.slice(0,4):v=='m'?'m'+m.slice(0,7):v=='r'?'r'+dSp(old).s+'~'+(dSp(old).b>m?m:dSp(old).b):v};
 /* 구역(또는 단지)에 실제로 있는 평형 */
 const dPyAll=(z,c)=>{const k='_pz'+z+(c||''),o=D[k];if(o)return o;const s=new Set();if(!c)(z=='all'?Z:[z]).forEach(q=>{const Q=D.zones[q];Q.u.split(';').forEach(u=>s.add(+Q.b[u.split(',')[2]][3]))});const G=c&&dGrp(c)?c.slice(0,-1):null;D.deals.forEach(d=>{if(d[3]&&(z=='all'||d[0]==z)&&Z.includes(d[0])&&(!c||(G?d[1].startsWith(G):d[1]==c)))s.add(+d[3])});return D[k]=[...s].sort((a,b)=>a-b)};
 const dPyHas=(z,c,p)=>{const[a,b]=p.includes('-')?dRange(p):[+p,+p];return dPyAll(z,c).some(x=>x>=a&&x<=b)};
